@@ -1,0 +1,52 @@
+{
+  "defaultMode": "auto",
+  "creatorHandle": "@yourhandle",
+  "brandName": "AutoCreator Studio",
+  "videoAdapter": "local-motion",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "platforms": {
+    "youtube": {
+      "enabled": true,
+      "privacyDefault": "public"
+    },
+    "instagram": {
+      "enabled": true
+    },
+    "facebook": {
+      "enabled": true
+    }
+  },
+  "monetizationThresholds": {
+    "youtubeSubscribers": 1000,
+    "youtubeShortsViews90d": 10000000,
+    "youtubeWatchHours365d": 4000,
+    "igFollowersTarget": 1000,
+    "fbFollowersTarget": 1000
+  },
+  "affiliateFunnels": {
+    "anime-fight": {
+      "keyword": "ANIME",
+      "offerTitle": "AI Anime Creator Stack & Prompt Pack",
+      "linkPlaceholder": "https://your-link-hub.example/anime-stack",
+      "dmTemplate": "Hey! Here's the exact AI workflow + prompts used to make that original anime duel:\n\n1. Keyframe Art & Video Stack: [YOUR AFFILIATE LINK]\n2. Voiceover & SFX Studio: [YOUR AFFILIATE LINK]\n3. Free Prompt Blueprint: [YOUR LINK]\n\nComment which fighter should enter next!"
+    },
+    "ai-tools": {
+      "keyword": "STACK",
+      "offerTitle": "3-Tool AI Workflow Stack (Free Links)",
+      "linkPlaceholder": "https://your-link-hub.example/ai-stack",
+      "dmTemplate": "Hey! Here are the 3 tools featured in the Reel:\n\n1. [TOOL 1]: [YOUR LINK]\n2. [TOOL 2]: [YOUR LINK]\n3. [TOOL 3]: [YOUR LINK]\n\nSave the post so you don't lose the stack!"
+    }
+  },
+  "voices": {
+    "anime-fight": {
+      "voice": "en-US-ChristopherNeural",
+      "rate": "+12%"
+    },
+    "ai-tools": {
+      "voice": "en-US-AndrewMultilingualNeural",
+      "rate": "+8%"
+    }
+  }
+}

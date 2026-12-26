@@ -1,0 +1,133 @@
+name: Daily Multi-Agent Content Pipeline
+
+on:
+  schedule:
+    # Runs daily at 13:00 UTC (6:00 PM PKT / 9:00 AM EDT)
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Content mode (auto, anime-fight, ai-tools)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - anime-fight
+          - ai-tools
+      dry_run:
+        description: 'Run in safe dry-run mode (no live posting)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: auto-creator-repo-state
+  cancel-in-progress: false
+
+jobs:
+  run-agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system FFmpeg & verify Chrome
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          elif command -v chromium >/dev/null 2>&1; then
+            echo "CHROME_PATH=$(command -v chromium)" >> "$GITHUB_ENV"
+          elif command -v chromium-browser >/dev/null 2>&1; then
+            echo "CHROME_PATH=$(command -v chromium-browser)" >> "$GITHUB_ENV"
+          else
+            sudo apt-get install -y -qq chromium
+            echo "CHROME_PATH=$(command -v chromium)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Install Node dependencies
+        run: npm ci || npm install
+
+      - name: Install Python edge-tts
+        run: pip install --quiet edge-tts
+
+      - name: Run 5-Agent Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          VIDEO_ADAPTER: ${{ secrets.VIDEO_ADAPTER || 'local-motion' }}
+          ENABLE_AI_IMAGES: ${{ secrets.ENABLE_AI_IMAGES || '0' }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          CREATOR_HANDLE: ${{ secrets.CREATOR_HANDLE || '@yourhandle' }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ secrets.YOUTUBE_PRIVACY || 'public' }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || secrets.DRY_RUN || 'false' }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          if [ "$DRY_RUN" = "true" ]; then
+            node agents/orchestrator.mjs --mode "$MODE" --dry-run
+          else
+            node agents/orchestrator.mjs --mode "$MODE"
+          fi
+
+      - name: Upload rendered video & QA artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel-output-${{ github.run_number }}
+          path: |
+            runs/*/final.mp4
+            runs/*/metadata.json
+            runs/*/brief.json
+            runs/*/status.json
+            runs/*/qa/*.png
+          retention-days: 14
+
+      - name: Commit updated state & monetization dashboard
+        if: always()
+        run: |
+          git config user.name "auto-creator-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json data/analytics.json MONETIZATION_DASHBOARD.md || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update run history and monetization dashboard [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin HEAD && git push && break
+              echo "Push attempt $i failed; retrying in 5s..."
+              sleep 5
+            done
+          fi
+
+      - name: Open alert issue on pipeline failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e "import('./agents/lib/net.mjs').then(m => m.openOrUpdateAlertIssue('[AutoCreator] Daily Pipeline Failed', 'The automated daily pipeline failed. Inspect logs here: ' + process.env.RUN_URL))"

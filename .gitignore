@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+runs/
+*.key
+*.pem
+.DS_Store
+Thumbs.db

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>AI Tools Stack Reel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: none !important; animation: none !important; }
+    html, body {
+      width: 1080px; height: 1920px; overflow: hidden;
+      background: #07090f; color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+    .canvas { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07090f; }
+    .bg-img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; }
+    .scrim {
+      position: absolute; inset: 0; z-index: 2;
+      background: radial-gradient(circle at 50% 42%, rgba(8,12,24,0.35), rgba(5,7,14,0.85) 80%);
+    }
+    .top-hud {
+      position: absolute; top: 168px; left: 72px; right: 96px; z-index: 20;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .hud-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 20px; letter-spacing: 0.08em; color: rgba(226,232,240,0.82);
+    }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399, #a3e635); }
+    .stage { position: absolute; top: 245px; left: 72px; right: 96px; height: 995px; z-index: 15; }
+    .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; opacity: 0; }
+    .pill {
+      display: inline-flex; align-self: flex-start; padding: 12px 22px; border-radius: 999px;
+      background: rgba(15,23,42,0.82); border: 1px solid rgba(56,189,248,0.4);
+      font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 700; color: #7dd3fc; letter-spacing: 0.08em;
+    }
+    .headline { font-size: 84px; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; white-space: pre-line; }
+    .sub { font-size: 32px; color: #cbd5e1; line-height: 1.4; }
+    .glass-card {
+      padding: 34px; border-radius: 30px;
+      background: linear-gradient(155deg, rgba(17,24,39,0.9), rgba(10,14,24,0.94));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 26px; border-radius: 20px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09);
+      font-size: 29px; font-weight: 700;
+    }
+    .row-role { font-family: 'JetBrains Mono', monospace; font-size: 20px; color: #7dd3fc; }
+    .bullet-card {
+      padding: 22px 24px; border-radius: 20px; background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 8px;
+    }
+    .bullet-src { font-family: 'JetBrains Mono', monospace; font-size: 19px; font-weight: 700; color: #6ee7b7; }
+    .bullet-txt { font-size: 27px; font-weight: 600; color: #f1f5f9; }
+    .stat {
+      padding: 20px 26px; border-radius: 18px; background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3); font-family: 'JetBrains Mono', monospace;
+      font-size: 22px; font-weight: 700; color: #7dd3fc; display: flex; justify-content: space-between;
+    }
+    .cta-chip {
+      padding: 12px 24px; border-radius: 14px; background: linear-gradient(135deg, #38bdf8, #a3e635);
+      color: #050811; font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 800;
+    }
+    .caption-zone {
+      position: absolute; top: 1290px; left: 72px; right: 96px; height: 180px; z-index: 30;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .caption-box {
+      display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 10px 14px; padding: 18px 28px; border-radius: 26px;
+      background: rgba(6,9,18,0.82); border: 1px solid rgba(255,255,255,0.14); max-width: 890px; opacity: 0;
+    }
+    .cap-word { display: inline-block; font-size: 52px; font-weight: 800; color: #f8fafc; padding: 4px 10px; border-radius: 14px; }
+    .cap-word.active { background: linear-gradient(135deg, #38bdf8, #a3e635); color: #050811; }
+    .cap-word.spoken { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div id="bg-layer"></div>
+    <div class="scrim"></div>
+    <div class="top-hud">
+      <div class="hud-meta">
+        <span id="hud-handle">@YOURHANDLE • AI WORKFLOWS</span>
+        <span id="hud-clock">00:00 / 00:00</span>
+      </div>
+      <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="stage" id="stage"></div>
+
+    <div class="caption-zone">
+      <div id="caption-box" class="caption-box"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let PAYLOAD = null;
+      let PHRASES = [];
+
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp(t);
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+      const prog = (t, start, dur) => clamp((t - start) / Math.max(0.001, dur));
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function buildPhrases(words) {
+        const phrases = [];
+        let cur = []; let len = 0;
+        for (let i = 0; i < words.length; i++) {
+          cur.push(words[i]); len += words[i].word.length + 1;
+          if (cur.length >= 3 || len >= 18 || /[.!?,;:]$/.test(words[i].word) || i === words.length - 1) {
+            phrases.push({ start: cur[0].start, end: cur[cur.length - 1].end, words: cur.slice() });
+            cur = []; len = 0;
+          }
+        }
+        return phrases;
+      }
+
+      window.initReel = function (payload) {
+        PAYLOAD = payload;
+        const { brief, timings, visuals, config } = payload;
+        PHRASES = buildPhrases(timings.words || []);
+        document.getElementById('hud-handle').textContent = `${(config.creatorHandle || '@YOURHANDLE').toUpperCase()} • AI WORKFLOWS`;
+
+        const bgLayer = document.getElementById('bg-layer');
+        bgLayer.innerHTML = (visuals.scenes || []).map((sc, i) => `<img class="bg-img" id="bg-${i}" src="${sc.image}" alt="" />`).join('');
+
+        const tools = brief.tools || [];
+        const stage = document.getElementById('stage');
+        const toolRows = tools.map((t, i) => `<div class="row-item"><span>0${i + 1}. ${t.name}</span><span class="row-role">${t.role}</span></div>`).join('');
+
+        let html = `
+          <section class="scene" id="sc-0">
+            <div class="pill">⚡ ${brief.scenes[0].badge}</div>
+            <div class="headline">${brief.hookHeadline || brief.title}</div>
+            <div class="sub">${brief.hookSub || ''}</div>
+            <div style="display:flex; flex-direction:column; gap:16px;">${toolRows}</div>
+          </section>
+        `;
+
+        for (let i = 0; i < 3; i++) {
+          const tool = tools[i] || { name: `Tool ${i + 1}`, role: 'AI WORKFLOW', query: '', bullets: [], stat: '' };
+          const bullets = (tool.bullets || []).map((b) => `<div class="bullet-card"><span class="bullet-src">${b.source}</span><span class="bullet-txt">${b.text}</span></div>`).join('');
+          html += `
+            <section class="scene" id="sc-${i + 1}">
+              <div class="pill">0${i + 1} / ${tool.role}</div>
+              <div class="headline" style="font-size:74px;">${tool.name}</div>
+              <div class="glass-card">
+                <div class="row-item" style="background:rgba(7,11,20,0.9); border-color:rgba(56,189,248,0.4); font-size:25px;">${tool.query}</div>
+                <div style="display:flex; flex-direction:column; gap:14px;">${bullets}</div>
+                <div class="stat"><span>${tool.stat}</span><span>● LIVE</span></div>
+              </div>
+            </section>
+          `;
+        }
+
+        html += `
+          <section class="scene" id="sc-4">
+            <div class="pill" style="border-color:rgba(163,230,53,0.5); color:#bef264;">⚡ GET ALL 3 LINKS</div>
+            <div class="headline" style="font-size:74px;">Comment “${brief.ctaKeyword || 'STACK'}”\nfor the links.</div>
+            <div class="glass-card">
+              <div class="row-item"><span>Comment below:</span><span class="cta-chip">${brief.ctaKeyword || 'STACK'}</span></div>
+              <div style="display:flex; flex-direction:column; gap:12px;">${toolRows}</div>
+            </div>
+          </section>
+        `;
+
+        stage.innerHTML = html;
+        window.renderFrame(0);
+      };
+
+      window.renderFrame = function (t) {
+        if (!PAYLOAD) return;
+        const { timings } = PAYLOAD;
+        const duration = timings.duration;
+        const scenes = timings.scenes;
+        document.getElementById('hud-clock').textContent = `${formatClock(t)} / ${formatClock(duration)}`;
+        document.getElementById('progress-fill').style.width = `${(clamp(t / duration) * 100).toFixed(2)}%`;
+
+        scenes.forEach((sc, i) => {
+          const bg = document.getElementById(`bg-${i}`);
+          const el = document.getElementById(`sc-${i}`);
+          const inP = i === 0 ? 1 : easeOutCubic(prog(t, sc.start, 0.28));
+          const outP = i === scenes.length - 1 ? 1 : 1 - easeOutCubic(prog(t, sc.end - 0.2, 0.2));
+          const op = clamp(Math.min(inP, outP));
+          if (bg) {
+            bg.style.opacity = op.toFixed(4);
+            bg.style.transform = `scale(${lerp(1.03, 1.1, t / duration).toFixed(3)})`;
+          }
+          if (el) {
+            el.style.opacity = op.toFixed(4);
+            el.style.transform = `translate3d(0, ${lerp(24, 0, inP).toFixed(1)}px, 0)`;
+          }
+        });
+
+        // Strictly single active word highlight
+        const capBox = document.getElementById('caption-box');
+        const words = timings.words || [];
+        let activeIdx = -1;
+        for (let i = 0; i < words.length; i++) {
+          const nextStart = i + 1 < words.length ? words[i + 1].start : words[i].end + 0.35;
+          if (t >= words[i].start && t < nextStart) { activeIdx = i; break; }
+        }
+        let phrase = null;
+        for (let i = 0; i < PHRASES.length; i++) {
+          const ph = PHRASES[i];
+          const nextStart = i + 1 < PHRASES.length ? PHRASES[i + 1].start : ph.end + 0.45;
+          if (t >= ph.start - 0.05 && t < Math.min(nextStart, ph.end + 0.45)) { phrase = ph; break; }
+        }
+        if (!phrase) { capBox.style.opacity = '0'; capBox.innerHTML = ''; }
+        else {
+          capBox.style.opacity = easeOutCubic(prog(t, phrase.start - 0.05, 0.1)).toFixed(3);
+          const aw = activeIdx >= 0 ? words[activeIdx] : null;
+          capBox.innerHTML = phrase.words.map((w) => {
+            const isAct = aw && w.start === aw.start && w.word === aw.word;
+            const isSpk = aw ? w.start < aw.start : t > w.end;
+            const cls = isAct ? 'cap-word active' : (isSpk ? 'cap-word spoken' : 'cap-word');
+            const esc = w.word.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<span class="${cls}" style="transform:scale(${isAct ? 1.06 : 1});">${esc}</span>`;
+          }).join('');
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

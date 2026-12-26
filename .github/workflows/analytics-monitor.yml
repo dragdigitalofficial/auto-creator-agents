@@ -1,0 +1,67 @@
+name: Nightly Analytics & Monetization Monitor
+
+on:
+  schedule:
+    # Runs nightly at 23:00 UTC to pull live metrics & optimize Agent 1
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: auto-creator-repo-state
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Poll YouTube, Instagram & Facebook analytics
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node agents/05-publish-monitor-agent.mjs monitor
+
+      - name: Commit updated analytics & dashboard
+        if: always()
+        run: |
+          git config user.name "auto-creator-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json data/analytics.json MONETIZATION_DASHBOARD.md || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: nightly monetization analytics refresh [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin HEAD && git push && break
+              echo "Push attempt $i failed; retrying in 5s..."
+              sleep 5
+            done
+          fi
+
+      - name: Open alert issue on monitor failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e "import('./agents/lib/net.mjs').then(m => m.openOrUpdateAlertIssue('[AutoCreator] Nightly Monitor Failed', 'The nightly monetization monitor failed. Inspect logs here: ' + process.env.RUN_URL))"

@@ -1,0 +1,62 @@
+{
+  "updatedAt": "2026-12-26T10:46:43.220Z",
+  "modeScores": {
+    "anime-fight": {
+      "runs": 2,
+      "totalViews": 0,
+      "totalEngagements": 0,
+      "score": 1
+    },
+    "ai-tools": {
+      "runs": 1,
+      "totalViews": 0,
+      "totalEngagements": 0,
+      "score": 1
+    }
+  },
+  "hookScores": {
+    "vs-debate": {
+      "runs": 2,
+      "totalWeight": 2,
+      "score": 1
+    },
+    "time-saved": {
+      "runs": 1,
+      "totalWeight": 1,
+      "score": 1
+    }
+  },
+  "platforms": {
+    "youtube": {
+      "connected": false,
+      "subscribers": 0,
+      "shortsViews90d": 0,
+      "watchHours365d": 0,
+      "videosTracked": 0
+    },
+    "instagram": {
+      "connected": false,
+      "followers": 0,
+      "totalPlays": 0,
+      "totalLikes": 0,
+      "totalComments": 0,
+      "reelsTracked": 0
+    },
+    "facebook": {
+      "connected": false,
+      "followers": 0,
+      "totalPlays": 0,
+      "reelsTracked": 0
+    }
+  },
+  "recommendations": [
+    "Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.",
+    "Add `META_ACCESS_TOKEN`, `IG_USER_ID`, and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels.",
+    "Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).",
+    "YouTube YPP needs 1000 more subscribers — pin an affiliate link comment on every Short to earn from Day 1.",
+    "Grow IG to 1000+ followers using ManyChat auto-DM triggers (\"ANIME\" / \"STACK\") to monetize early via recurring SaaS affiliates.",
+    "Cross-post every Reel to Facebook Reels and reply to the top 5 comments to unlock Reels monetization eligibility faster.",
+    "Keep anime episodes 100% original characters (no copyrighted IP) to pass YouTube Inauthentic Content & Meta Originality monetization checks."
+  ],
+  "alerts": []
+}

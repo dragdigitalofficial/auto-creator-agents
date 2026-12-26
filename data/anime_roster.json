@@ -1,0 +1,71 @@
+{
+  "styleLock": "2D cel-shaded dark modern anime, MAPPA and ufotable cinematic lighting, sharp ink outlines, dynamic speed lines, atmospheric haze, ultra-crisp 9:16 framing, zero text, zero logos, zero watermarks",
+  "fighters": [
+    {
+      "id": "kurogane",
+      "name": "KUROGANE",
+      "title": "Shadow Ronin",
+      "weapon": "Eclipse Katana",
+      "ability": "Void Sever",
+      "accent": "#a855f7",
+      "secondary": "#1e1b4b",
+      "visual": "hooded dark-cloaked shadow ronin wearing scarred obsidian shoulder armor, sharp glowing violet eyes, wielding a curved katana wreathed in black-violet shadow flames",
+      "seedImage": "scene-2-ronin.png"
+    },
+    {
+      "id": "volt-09",
+      "name": "VOLT-09",
+      "title": "Cyber Monk",
+      "weapon": "Arc Gauntlets",
+      "ability": "Zero-Latency Surge",
+      "accent": "#22d3ee",
+      "secondary": "#facc15",
+      "visual": "futuristic cyber-monk in sleek white-and-cyan armored tech robes, glowing electric blue eyes, floating with twin cyan-gold holographic gauntlets crackling with lightning spheres",
+      "seedImage": "scene-3-monk.png"
+    },
+    {
+      "id": "vespera",
+      "name": "VESPERA",
+      "title": "Crimson Alchemist",
+      "weapon": "Hex Chains",
+      "ability": "Blood Sigil Cataclysm",
+      "accent": "#f43f5e",
+      "secondary": "#fb923c",
+      "visual": "long-coated crimson alchemist mage with glowing amber geometric magic circles orbiting her hands and hovering red-hot spectral chains",
+      "seedImage": "scene-2-ronin.png"
+    },
+    {
+      "id": "aegis-k",
+      "name": "AEGIS-K",
+      "title": "Gravity Knight",
+      "weapon": "Singularity Halberd",
+      "ability": "Event Horizon Slam",
+      "accent": "#60a5fa",
+      "secondary": "#34d399",
+      "visual": "towering sleek gunmetal gravity knight with a fractured sapphire visor, floating armor plates suspended in blue magnetic rings, wielding an energy halberd",
+      "seedImage": "scene-3-monk.png"
+    },
+    {
+      "id": "ryuji",
+      "name": "RYUJI",
+      "title": "Frost Exorcist",
+      "weapon": "Glacier Talismans",
+      "ability": "Absolute Silence",
+      "accent": "#38bdf8",
+      "secondary": "#e2e8f0",
+      "visual": "sharp-featured frost exorcist in midnight-navy haori with floating crystalline ice talismans swirling like razor blades around him",
+      "seedImage": "scene-2-ronin.png"
+    },
+    {
+      "id": "nyx",
+      "name": "NYX",
+      "title": "Void Assassin",
+      "weapon": "Twin Phase Daggers",
+      "ability": "Blink Fracture",
+      "accent": "#c084fc",
+      "secondary": "#2dd4bf",
+      "visual": "agile masked void assassin in sleek charcoal tactical silhouette trailing teal-and-violet afterimages with twin translucent plasma daggers",
+      "seedImage": "scene-3-monk.png"
+    }
+  ]
+}
