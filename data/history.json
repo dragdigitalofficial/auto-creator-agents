@@ -80,6 +80,33 @@
           "note": "DRY_RUN=true"
         }
       }
+    },
+    {
+      "runId": "2026-12-26T17-54-38-auto",
+      "createdAt": "2026-12-26T17:54:39.478Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kurogane-vs-aegis-k",
+      "title": "KUROGANE vs AEGIS-K | Original AI Anime Duel",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: META_ACCESS_TOKEN, IG_USER_ID"
+        },
+        "facebook": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: META_ACCESS_TOKEN, FB_PAGE_ID"
+        }
+      }
     }
   ]
 }
