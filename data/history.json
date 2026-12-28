@@ -134,6 +134,33 @@
           "note": "Missing secrets: META_ACCESS_TOKEN, FB_PAGE_ID"
         }
       }
+    },
+    {
+      "runId": "2026-12-28T23-09-34-auto",
+      "createdAt": "2026-12-28T23:09:35.610Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kurogane-vs-ryuji",
+      "title": "KUROGANE vs RYUJI | Original AI Anime Duel",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: META_ACCESS_TOKEN, IG_USER_ID"
+        },
+        "facebook": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: META_ACCESS_TOKEN, FB_PAGE_ID"
+        }
+      }
     }
   ]
 }
