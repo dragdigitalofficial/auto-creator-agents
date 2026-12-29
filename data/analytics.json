@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-29T04:31:58.116Z",
+  "updatedAt": "2026-12-29T20:39:02.840Z",
   "modeScores": {
     "anime-fight": {
-      "runs": 4,
+      "runs": 5,
       "totalViews": 0,
       "totalEngagements": 0,
       "score": 1
@@ -16,8 +16,8 @@
   },
   "hookScores": {
     "vs-debate": {
-      "runs": 4,
-      "totalWeight": 4,
+      "runs": 5,
+      "totalWeight": 5,
       "score": 1
     },
     "time-saved": {
@@ -56,7 +56,7 @@
   },
   "recommendations": [
     "Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.",
-    "Add `META_ACCESS_TOKEN`, `IG_USER_ID`, and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels.",
+    "Add `META_ACCESS_TOKEN` and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels (`IG_USER_ID` is auto-discovered if linked to your Page).",
     "Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).",
     "YouTube YPP needs 1000 more subscribers — pin an affiliate link comment on every Short to earn from Day 1.",
     "Grow IG to 1000+ followers using ManyChat auto-DM triggers (\"ANIME\" / \"STACK\") to monetize early via recurring SaaS affiliates.",

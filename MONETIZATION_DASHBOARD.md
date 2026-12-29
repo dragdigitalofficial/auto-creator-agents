@@ -1,6 +1,6 @@
 # Monetization & Live Channel Dashboard
 
-_Last updated: 2026-12-29T04:31:58.116Z_
+_Last updated: 2026-12-29T20:39:02.840Z_
 
 > **✅ Pipeline Health:** All configured APIs healthy — zero token or publish errors detected.
 
@@ -17,23 +17,24 @@ _Last updated: 2026-12-29T04:31:58.116Z_
 
 | Mode | Runs | Total Views | Weighted Engagements | Feedback Score |
 | :--- | :---: | :---: | :---: | :---: |
-| `anime-fight` | 4 | 0 | 0 | **1** |
+| `anime-fight` | 5 | 0 | 0 | **1** |
 | `ai-tools` | 2 | 0 | 0 | **1** |
 
 ## 3. Early Monetization Next Actions
 
 - Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.
-- Add `META_ACCESS_TOKEN`, `IG_USER_ID`, and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels.
+- Add `META_ACCESS_TOKEN` and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels (`IG_USER_ID` is auto-discovered if linked to your Page).
 - Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).
 - YouTube YPP needs 1000 more subscribers — pin an affiliate link comment on every Short to earn from Day 1.
 - Grow IG to 1000+ followers using ManyChat auto-DM triggers ("ANIME" / "STACK") to monetize early via recurring SaaS affiliates.
 - Cross-post every Reel to Facebook Reels and reply to the top 5 comments to unlock Reels monetization eligibility faster.
 - Keep anime episodes 100% original characters (no copyrighted IP) to pass YouTube Inauthentic Content & Meta Originality monetization checks.
 
-## 4. Recent Automated Runs (6 total)
+## 4. Recent Automated Runs (7 total)
 
 | Run ID | Mode | Title | YouTube | Instagram | Facebook |
 | :--- | :--- | :--- | :---: | :---: | :---: |
+| `2026-12-29T20-35-47-auto` | anime-fight | KUROGANE vs NYX | Original AI Anime Duel | dry-run | dry-run | dry-run |
 | `2026-12-28T23-09-34-auto` | anime-fight | KUROGANE vs RYUJI | Original AI Anime Duel | dry-run | dry-run | dry-run |
 | `2026-12-27T18-20-05-auto` | ai-tools | 3 AI Tools Behind Faceless Viral Channels | dry-run | dry-run | dry-run |
 | `2026-12-26T17-54-38-auto` | anime-fight | KUROGANE vs AEGIS-K | Original AI Anime Duel | dry-run | dry-run | dry-run |
