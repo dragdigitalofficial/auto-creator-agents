@@ -169,17 +169,101 @@ async function publishYouTube(mp4Path, metadata, config, dryRun) {
   return { status: 'published', id: data.id, url: `https://youtube.com/shorts/${data.id}` };
 }
 
-async function publishInstagram(publicVideoUrl, metadata, dryRun) {
-  const missing = ['META_ACCESS_TOKEN', 'IG_USER_ID'].filter((k) => !process.env[k]);
-  if (dryRun || missing.length > 0 || !publicVideoUrl) {
+async function resolveMetaContext() {
+  const userToken = process.env.META_ACCESS_TOKEN || null;
+  let pageId = process.env.FB_PAGE_ID || null;
+  let igUserId = process.env.IG_USER_ID || null;
+  let pageToken = userToken;
+  let pageName = null;
+  const alerts = [];
+
+  if (!userToken) {
+    return { userToken: null, pageToken: null, pageId, igUserId, pageName, alerts };
+  }
+
+  const encToken = encodeURIComponent(userToken);
+
+  try {
+    const accRes = await fetchWithRetry(
+      `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,instagram_business_account,connected_instagram_account&access_token=${encToken}`,
+      {},
+      { retries: 2, timeoutMs: 25000 }
+    );
+    if (accRes.ok) {
+      const acc = await accRes.json();
+      const pages = Array.isArray(acc.data) ? acc.data : [];
+      const matched = (pageId && pages.find((p) => String(p.id) === String(pageId))) || pages[0] || null;
+      if (matched) {
+        if (!pageId) pageId = matched.id;
+        pageName = matched.name || null;
+        if (matched.access_token) pageToken = matched.access_token;
+        const discoveredIg = matched.instagram_business_account?.id || matched.connected_instagram_account?.id || null;
+        if (!igUserId && discoveredIg) {
+          igUserId = discoveredIg;
+          console.log(`[agent-5:meta] Auto-discovered IG_USER_ID=${igUserId} from Page "${pageName || pageId}"`);
+        }
+      }
+    } else {
+      const body = await readSafeErrorBody(accRes);
+      const hint = isTokenExpiredHint(accRes.status, body) ? ' (META_ACCESS_TOKEN expired/invalid — rotate token!)' : '';
+      alerts.push(`Meta /me/accounts HTTP ${accRes.status}${hint}: ${body}`);
+    }
+  } catch (err) {
+    alerts.push(`Meta /me/accounts error: ${redactSecrets(err.message)}`);
+  }
+
+  // Fallback directly by FB_PAGE_ID if pageToken or igUserId is still missing
+  if (pageId && (!igUserId || pageToken === userToken)) {
+    try {
+      const pRes = await fetchWithRetry(
+        `https://graph.facebook.com/v21.0/${pageId}?fields=id,name,access_token,instagram_business_account,connected_instagram_account&access_token=${encToken}`,
+        {},
+        { retries: 2, timeoutMs: 25000 }
+      );
+      if (pRes.ok) {
+        const p = await pRes.json();
+        if (!pageName && p.name) pageName = p.name;
+        if (p.access_token) pageToken = p.access_token;
+        const discoveredIg = p.instagram_business_account?.id || p.connected_instagram_account?.id || null;
+        if (!igUserId && discoveredIg) {
+          igUserId = discoveredIg;
+          console.log(`[agent-5:meta] Auto-discovered IG_USER_ID=${igUserId} from Page ${pageId}`);
+        }
+      } else {
+        const body = await readSafeErrorBody(pRes);
+        alerts.push(`Meta Page ${pageId} lookup HTTP ${pRes.status}: ${body}`);
+      }
+    } catch (err) {
+      alerts.push(`Meta Page ${pageId} lookup error: ${redactSecrets(err.message)}`);
+    }
+  }
+
+  if (pageId) {
+    console.log(`[agent-5:meta] Resolved FB_PAGE_ID=${pageId}${pageName ? ` (${pageName})` : ''} | IG_USER_ID=${igUserId || 'NOT_LINKED'}`);
+  }
+  if (!igUserId) {
+    alerts.push('Instagram Business/Creator account ID (IG_USER_ID) could not be auto-discovered. Confirm the IG account is Professional and linked to your Facebook Page.');
+  }
+
+  return { userToken, pageToken, pageId, igUserId, pageName, alerts };
+}
+
+async function publishInstagram(publicVideoUrl, metadata, meta, dryRun) {
+  const token = meta?.userToken;
+  const igUserId = meta?.igUserId;
+  if (dryRun || !token || !igUserId || !publicVideoUrl) {
     return {
       status: 'dry-run',
       id: null,
-      note: dryRun ? 'DRY_RUN=true' : missing.length ? `Missing secrets: ${missing.join(', ')}` : 'Missing public video_url (needs GitHub Release)',
+      note: dryRun
+        ? 'DRY_RUN=true'
+        : !token
+          ? 'Missing secret: META_ACCESS_TOKEN'
+          : !igUserId
+            ? 'IG_USER_ID not found (link IG Professional account to FB Page or set IG_USER_ID secret)'
+            : 'Missing public video_url (needs GitHub Release)',
     };
   }
-  const token = process.env.META_ACCESS_TOKEN;
-  const igUserId = process.env.IG_USER_ID;
 
   const createRes = await fetchWithRetry(
     `https://graph.facebook.com/v21.0/${igUserId}/media`,
@@ -244,13 +328,16 @@ async function publishInstagram(publicVideoUrl, metadata, dryRun) {
   return { status: 'published', id: pub.id };
 }
 
-async function publishFacebook(mp4Path, metadata, dryRun) {
-  const missing = ['META_ACCESS_TOKEN', 'FB_PAGE_ID'].filter((k) => !process.env[k]);
-  if (dryRun || missing.length > 0) {
-    return { status: 'dry-run', id: null, note: dryRun ? 'DRY_RUN=true' : `Missing secrets: ${missing.join(', ')}` };
+async function publishFacebook(mp4Path, metadata, meta, dryRun) {
+  const token = meta?.pageToken;
+  const pageId = meta?.pageId;
+  if (dryRun || !token || !pageId) {
+    return {
+      status: 'dry-run',
+      id: null,
+      note: dryRun ? 'DRY_RUN=true' : !token ? 'Missing secret: META_ACCESS_TOKEN' : 'Missing secret: FB_PAGE_ID',
+    };
   }
-  const token = process.env.META_ACCESS_TOKEN;
-  const pageId = process.env.FB_PAGE_ID;
   const bytes = fs.readFileSync(mp4Path);
 
   const startRes = await fetchWithRetry(
@@ -320,8 +407,11 @@ async function cmdPublish(args, config) {
   console.log(`[agent-5:publish] Run=${brief.runId} | Mode=${brief.mode} | DryRun=${dryRun}`);
 
   const alerts = [];
+  const meta = !dryRun ? await resolveMetaContext() : { userToken: null, pageToken: null, pageId: process.env.FB_PAGE_ID || null, igUserId: process.env.IG_USER_ID || null, pageName: null, alerts: [] };
+  if (meta.alerts.length > 0) alerts.push(...meta.alerts);
+
   let releaseUrl = null;
-  if (!dryRun && config.platforms?.instagram?.enabled && process.env.META_ACCESS_TOKEN && process.env.IG_USER_ID) {
+  if (!dryRun && config.platforms?.instagram?.enabled && meta.userToken && meta.igUserId) {
     const rel = await uploadToGitHubRelease(brief.runId, mp4Path);
     releaseUrl = rel.url;
     console.log(`[agent-5:publish] GitHub Release asset: ${releaseUrl || rel.reason}`);
@@ -344,7 +434,7 @@ async function cmdPublish(args, config) {
 
   if (config.platforms?.instagram?.enabled) {
     try {
-      published.instagram = await publishInstagram(releaseUrl, metadata, dryRun || !canRenderVideo);
+      published.instagram = await publishInstagram(releaseUrl, metadata, meta, dryRun || !canRenderVideo);
     } catch (err) {
       const msg = redactSecrets(err.message);
       published.instagram = { status: 'error', id: null, note: msg };
@@ -355,7 +445,7 @@ async function cmdPublish(args, config) {
 
   if (config.platforms?.facebook?.enabled) {
     try {
-      published.facebook = await publishFacebook(mp4Path, metadata, dryRun || !canRenderVideo);
+      published.facebook = await publishFacebook(mp4Path, metadata, meta, dryRun || !canRenderVideo);
     } catch (err) {
       const msg = redactSecrets(err.message);
       published.facebook = { status: 'error', id: null, note: msg };
@@ -448,12 +538,15 @@ async function pollLiveMetrics(history, analytics) {
     alerts.push(`YouTube auth/poll error: ${msg}`);
   }
 
-  // Instagram Graph API polling
-  if (process.env.META_ACCESS_TOKEN && process.env.IG_USER_ID) {
+  // Meta Graph API polling (auto-discovers IG_USER_ID and Page Access Token)
+  const meta = await resolveMetaContext();
+  if (meta.alerts.length > 0) alerts.push(...meta.alerts);
+
+  if (meta.userToken && meta.igUserId) {
     try {
-      const tok = encodeURIComponent(process.env.META_ACCESS_TOKEN);
+      const tok = encodeURIComponent(meta.userToken);
       const igRes = await fetchWithRetry(
-        `https://graph.facebook.com/v21.0/${process.env.IG_USER_ID}?fields=followers_count,media_count&access_token=${tok}`,
+        `https://graph.facebook.com/v21.0/${meta.igUserId}?fields=followers_count,media_count&access_token=${tok}`,
         {},
         { retries: 2, timeoutMs: 25000 }
       );
@@ -495,11 +588,11 @@ async function pollLiveMetrics(history, analytics) {
   }
 
   // Facebook Page Graph API polling
-  if (process.env.META_ACCESS_TOKEN && process.env.FB_PAGE_ID) {
+  if (meta.pageToken && meta.pageId) {
     try {
-      const tok = encodeURIComponent(process.env.META_ACCESS_TOKEN);
+      const tok = encodeURIComponent(meta.pageToken);
       const fbRes = await fetchWithRetry(
-        `https://graph.facebook.com/v21.0/${process.env.FB_PAGE_ID}?fields=followers_count,fan_count&access_token=${tok}`,
+        `https://graph.facebook.com/v21.0/${meta.pageId}?fields=followers_count,fan_count&access_token=${tok}`,
         {},
         { retries: 2, timeoutMs: 25000 }
       );
@@ -570,7 +663,7 @@ function buildRecommendations(analytics, config) {
   const th = config.monetizationThresholds;
 
   if (!yt.connected) recs.push('Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.');
-  if (!ig.connected || !fb.connected) recs.push('Add `META_ACCESS_TOKEN`, `IG_USER_ID`, and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels.');
+  if (!ig.connected || !fb.connected) recs.push('Add `META_ACCESS_TOKEN` and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels (`IG_USER_ID` is auto-discovered if linked to your Page).');
   if (!process.env.FAL_KEY && !process.env.GEMINI_API_KEY) recs.push('Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).');
   if (yt.subscribers < th.youtubeSubscribers) recs.push(`YouTube YPP needs ${th.youtubeSubscribers - yt.subscribers} more subscribers — pin an affiliate link comment on every Short to earn from Day 1.`);
   if (ig.followers < th.igFollowersTarget) recs.push(`Grow IG to ${th.igFollowersTarget}+ followers using ManyChat auto-DM triggers ("ANIME" / "STACK") to monetize early via recurring SaaS affiliates.`);
