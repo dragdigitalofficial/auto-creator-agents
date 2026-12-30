@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-30T03:13:04.771Z",
+  "updatedAt": "2026-12-30T20:04:10.189Z",
   "modeScores": {
     "anime-fight": {
-      "runs": 5,
+      "runs": 6,
       "totalViews": 0,
       "totalEngagements": 0,
       "score": 1
@@ -16,8 +16,8 @@
   },
   "hookScores": {
     "vs-debate": {
-      "runs": 5,
-      "totalWeight": 5,
+      "runs": 6,
+      "totalWeight": 6,
       "score": 1
     },
     "time-saved": {
