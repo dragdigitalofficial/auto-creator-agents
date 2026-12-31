@@ -183,6 +183,66 @@ async function resolveMetaContext(config = {}) {
 
   const encToken = encodeURIComponent(userToken);
 
+  // Safe identity & permission diagnostics (never logs tokens)
+  try {
+    const meRes = await fetchWithRetry(
+      `https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${encToken}`,
+      {},
+      { retries: 2, timeoutMs: 20000 }
+    );
+    if (meRes.ok) {
+      const me = await meRes.json();
+      console.log(`[agent-5:meta] Token identity: id=${me.id || 'unknown'} | name="${me.name || 'unknown'}"`);
+    } else {
+      const body = await readSafeErrorBody(meRes);
+      console.warn(`[agent-5:meta] /me check HTTP ${meRes.status}: ${body}`);
+    }
+  } catch (err) {
+    console.warn(`[agent-5:meta] /me check error: ${redactSecrets(err.message)}`);
+  }
+
+  try {
+    const permRes = await fetchWithRetry(
+      `https://graph.facebook.com/v21.0/me/permissions?access_token=${encToken}`,
+      {},
+      { retries: 2, timeoutMs: 20000 }
+    );
+    if (permRes.ok) {
+      const permData = await permRes.json();
+      const granted = (Array.isArray(permData.data) ? permData.data : [])
+        .filter((p) => p.status === 'granted')
+        .map((p) => p.permission);
+      console.log(`[agent-5:meta] Granted permissions (${granted.length}): ${granted.join(', ') || 'NONE'}`);
+    } else {
+      const body = await readSafeErrorBody(permRes);
+      console.warn(`[agent-5:meta] /me/permissions HTTP ${permRes.status}: ${body}`);
+    }
+  } catch (err) {
+    console.warn(`[agent-5:meta] /me/permissions error: ${redactSecrets(err.message)}`);
+  }
+
+  const applyPages = (pages, sourceLabel) => {
+    const summary = pages.map((p) => `${p.id}("${p.name || ''}", ig=${p.instagram_business_account?.id || p.connected_instagram_account?.id || 'none'})`).join(', ');
+    console.log(`[agent-5:meta] ${sourceLabel} returned ${pages.length} page(s)${summary ? `: ${summary}` : ''}`);
+    const matched = (pageId && pages.find((p) => String(p.id) === String(pageId))) || pages[0] || null;
+    if (matched) {
+      if (pageId && String(matched.id) !== String(pageId)) {
+        console.log(`[agent-5:meta] Replacing configured FB_PAGE_ID=${pageId} with Graph API Page ID=${matched.id}`);
+      }
+      pageId = String(matched.id);
+      pageName = matched.name || null;
+      if (matched.access_token) pageToken = matched.access_token;
+      const discoveredIg = matched.instagram_business_account?.id || matched.connected_instagram_account?.id || null;
+      if (!igUserId && discoveredIg) {
+        igUserId = String(discoveredIg);
+        console.log(`[agent-5:meta] Auto-discovered IG_USER_ID=${igUserId} from Page "${pageName || pageId}"`);
+      }
+      return true;
+    }
+    return false;
+  };
+
+  let foundFromList = false;
   try {
     const accRes = await fetchWithRetry(
       `https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,instagram_business_account,connected_instagram_account&access_token=${encToken}`,
@@ -192,17 +252,7 @@ async function resolveMetaContext(config = {}) {
     if (accRes.ok) {
       const acc = await accRes.json();
       const pages = Array.isArray(acc.data) ? acc.data : [];
-      const matched = (pageId && pages.find((p) => String(p.id) === String(pageId))) || pages[0] || null;
-      if (matched) {
-        if (!pageId) pageId = matched.id;
-        pageName = matched.name || null;
-        if (matched.access_token) pageToken = matched.access_token;
-        const discoveredIg = matched.instagram_business_account?.id || matched.connected_instagram_account?.id || null;
-        if (!igUserId && discoveredIg) {
-          igUserId = discoveredIg;
-          console.log(`[agent-5:meta] Auto-discovered IG_USER_ID=${igUserId} from Page "${pageName || pageId}"`);
-        }
-      }
+      foundFromList = applyPages(pages, '/me/accounts');
     } else {
       const body = await readSafeErrorBody(accRes);
       const hint = isTokenExpiredHint(accRes.status, body) ? ' (META_ACCESS_TOKEN expired/invalid — rotate token!)' : '';
@@ -210,6 +260,27 @@ async function resolveMetaContext(config = {}) {
     }
   } catch (err) {
     alerts.push(`Meta /me/accounts error: ${redactSecrets(err.message)}`);
+  }
+
+  // System User fallback: /me/assigned_pages
+  if (!foundFromList) {
+    try {
+      const apRes = await fetchWithRetry(
+        `https://graph.facebook.com/v21.0/me/assigned_pages?fields=id,name,access_token,instagram_business_account,connected_instagram_account&access_token=${encToken}`,
+        {},
+        { retries: 2, timeoutMs: 25000 }
+      );
+      if (apRes.ok) {
+        const ap = await apRes.json();
+        const pages = Array.isArray(ap.data) ? ap.data : [];
+        foundFromList = applyPages(pages, '/me/assigned_pages');
+      } else {
+        const body = await readSafeErrorBody(apRes);
+        console.warn(`[agent-5:meta] /me/assigned_pages HTTP ${apRes.status}: ${body}`);
+      }
+    } catch (err) {
+      console.warn(`[agent-5:meta] /me/assigned_pages error: ${redactSecrets(err.message)}`);
+    }
   }
 
   // Fallback directly by FB_PAGE_ID if pageToken or igUserId is still missing
@@ -226,7 +297,7 @@ async function resolveMetaContext(config = {}) {
         if (p.access_token) pageToken = p.access_token;
         const discoveredIg = p.instagram_business_account?.id || p.connected_instagram_account?.id || null;
         if (!igUserId && discoveredIg) {
-          igUserId = discoveredIg;
+          igUserId = String(discoveredIg);
           console.log(`[agent-5:meta] Auto-discovered IG_USER_ID=${igUserId} from Page ${pageId}`);
         }
       } else {
