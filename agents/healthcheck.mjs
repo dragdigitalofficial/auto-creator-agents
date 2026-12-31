@@ -104,8 +104,8 @@ for (const wf of ['.github/workflows/daily-pipeline.yml', '.github/workflows/ana
 
 check('daily-pipeline cron DRY_RUN fix', () => {
   const content = fs.readFileSync(path.join(REPO_ROOT, '.github', 'workflows', 'daily-pipeline.yml'), 'utf-8');
-  if (!content.includes("github.event_name == 'workflow_dispatch'")) {
-    throw new Error('Schedule cron DRY_RUN expression missing');
+  if (!content.includes('EVENT_NAME: ${{ github.event_name }}') || !content.includes('SECRET_DRY_RUN')) {
+    throw new Error('Schedule cron DRY_RUN handling missing');
   }
 });
 

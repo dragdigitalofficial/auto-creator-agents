@@ -159,36 +159,98 @@ const AI_TOOL_STACKS = [
 ];
 
 async function fetchTrendSignals() {
-  const signals = [];
-  // Best-effort lightweight public trend fetch (strict 4s timeout, silent fallback)
+  const animeTrends = [];
+  const techTrends = [];
+  const generalTrends = [];
+  const headers = { 'User-Agent': 'auto-creator-agents/1.0 (trend-research)' };
+
+  // 1. Hacker News front page (AI/tech trends)
   try {
-    const res = await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=6', {
+    const res = await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=8', {
+      headers,
       signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {
       const data = await res.json();
       for (const hit of data?.hits || []) {
-        if (hit?.title) signals.push(String(hit.title).slice(0, 80));
+        if (hit?.title) techTrends.push({ source: 'hackernews', topic: String(hit.title).slice(0, 80) });
       }
     }
   } catch {
     // offline or blocked
   }
 
+  // 2. Reddit r/anime hot posts
   try {
-    const res = await fetch('https://trends.google.com/trending/rss?geo=US', {
+    const res = await fetch('https://www.reddit.com/r/anime/hot.json?limit=8', {
+      headers,
       signal: AbortSignal.timeout(4000),
     });
     if (res.ok) {
-      const xml = await res.text();
-      const matches = [...xml.matchAll(/<title>([^<]+)<\/title>/g)].slice(1, 5);
-      for (const m of matches) signals.push(m[1].trim());
+      const data = await res.json();
+      for (const child of data?.data?.children || []) {
+        const t = child?.data?.title;
+        if (t && !child?.data?.stickied) animeTrends.push({ source: 'r/anime', topic: String(t).slice(0, 80) });
+      }
     }
   } catch {
     // offline or blocked
   }
 
-  return signals.slice(0, 8);
+  // 3. Reddit r/artificial hot posts
+  try {
+    const res = await fetch('https://www.reddit.com/r/artificial/hot.json?limit=8', {
+      headers,
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      for (const child of data?.data?.children || []) {
+        const t = child?.data?.title;
+        if (t && !child?.data?.stickied) techTrends.push({ source: 'r/artificial', topic: String(t).slice(0, 80) });
+      }
+    }
+  } catch {
+    // offline or blocked
+  }
+
+  // 4. Google Trends US Daily RSS
+  try {
+    const res = await fetch('https://trends.google.com/trending/rss?geo=US', {
+      headers,
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const xml = await res.text();
+      const matches = [...xml.matchAll(/<title>([^<]+)<\/title>/g)].slice(1, 7);
+      for (const m of matches) generalTrends.push({ source: 'google-trends', topic: m[1].trim().slice(0, 80) });
+    }
+  } catch {
+    // offline or blocked
+  }
+
+  const all = [
+    ...animeTrends.slice(0, 4).map((x) => x.topic),
+    ...techTrends.slice(0, 4).map((x) => x.topic),
+    ...generalTrends.slice(0, 4).map((x) => x.topic),
+  ].slice(0, 12);
+
+  return { animeTrends, techTrends, generalTrends, all };
+}
+
+function pickTrendInspiration(mode, trendBundle) {
+  if (mode === 'anime-fight') {
+    return (
+      trendBundle.animeTrends[0] ||
+      trendBundle.generalTrends[0] ||
+      { source: 'evergreen', topic: 'Viral high-stakes anime battle edits & VS debates' }
+    );
+  }
+  return (
+    trendBundle.techTrends[0] ||
+    trendBundle.generalTrends[0] ||
+    { source: 'evergreen', topic: 'AI tools automating daily creator workflows' }
+  );
 }
 
 function chooseMode(requestedMode, analytics, history) {
@@ -205,6 +267,15 @@ function chooseMode(requestedMode, analytics, history) {
   if (runs.length === 0) return 'anime-fight';
   if ((scores['anime-fight']?.runs || 0) === 0) return 'anime-fight';
   if ((scores['ai-tools']?.runs || 0) === 0) return 'ai-tools';
+
+  // Keep daily 2-slot cadence balanced: evening UTC slot (>=17) favors ai-tools if underrepresented today
+  const today = new Date().toISOString().slice(0, 10);
+  const utcHour = new Date().getUTCHours();
+  const todayRuns = runs.filter((r) => String(r.createdAt || '').startsWith(today));
+  const todayAnime = todayRuns.filter((r) => r.mode === 'anime-fight').length;
+  const todayTools = todayRuns.filter((r) => r.mode === 'ai-tools').length;
+  if (utcHour >= 17 && todayTools <= todayAnime) return 'ai-tools';
+  if (utcHour < 17 && todayAnime <= todayTools) return 'anime-fight';
 
   // Epsilon-greedy: 80% exploit winning mode, 20% explore alternate
   const explore = Math.random() < 0.2;
@@ -433,28 +504,32 @@ async function main() {
   const runDir = args['run-dir'] ? path.resolve(args['run-dir']) : ensureRunDir(runId);
 
   const historyRuns = history.runs || [];
-  const trends = await fetchTrendSignals();
+  const trendBundle = await fetchTrendSignals();
+  const trends = trendBundle.all;
+  const trendInspiration = pickTrendInspiration(mode, trendBundle);
 
-  console.log(`[agent-1:research] Mode=${mode} (requested=${requestedMode}) | Trends fetched=${trends.length}`);
+  console.log(`[agent-1:research] Mode=${mode} (requested=${requestedMode}) | Trends fetched=${trends.length} (anime=${trendBundle.animeTrends.length}, tech=${trendBundle.techTrends.length}, google=${trendBundle.generalTrends.length})`);
+  console.log(`[agent-1:research] Inspiration [${trendInspiration.source}]: ${trendInspiration.topic}`);
 
   let brief = null;
 
   if (mode === 'anime-fight') {
     const [fighterA, fighterB, topicKey, cycleLabel] = pickFighterPair(roster, historyRuns);
     brief = buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, trends, roster });
+    brief.trendInspiration = trendInspiration;
     if (cycleLabel) {
       brief.title = `${fighterA.name} vs ${fighterB.name} (${cycleLabel}) | Original AI Anime Duel`;
     }
 
     // Optional LLM script upgrade when API key is configured
     const llm = await generateStructuredJson(
-      'You write punchy 22-30 second vertical anime battle narration scripts for YouTube Shorts/Reels. Return strict JSON.',
-      `Create a high-retention script for an ORIGINAL copyright-safe anime duel between ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) and ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}).
+      'You recreate trending short-form themes into fresh, 100% original copyright-safe 22-30 second vertical anime battle narration scripts for Reels/Shorts. Return strict JSON.',
+      `Inspired by today's trending signal (${trendInspiration.source}: "${trendInspiration.topic}"), create an original recreated AI anime duel script between ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) and ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}).
 Constraints:
 - 70 to 90 words total.
 - Must contain exact transition words in order: start with "Who", then "First", then "Then", then "Clash", then "Comment".
 - End with a CTA telling viewers to comment ${brief.ctaKeyword} for the AI workflow.
-- Zero copyrighted anime character names.
+- Zero copyrighted anime character names (keep it 100% original & monetizable).
 Return JSON: {"title": string, "script": string}`,
     );
     if (isValidLlmScript(llm?.data?.script, llm?.data?.title, ['who', 'first', 'then', 'clash', 'comment'])) {
@@ -466,14 +541,15 @@ Return JSON: {"title": string, "script": string}`,
   } else {
     const stack = pickToolStack(historyRuns);
     brief = buildToolsFallbackBrief({ runId, stack, config, trends });
+    brief.trendInspiration = trendInspiration;
     if (stack.cycleLabel) {
       brief.title = `${stack.title} (${stack.cycleLabel})`;
     }
 
     const llm = await generateStructuredJson(
-      'You write punchy 24-32 second faceless AI tools Reel narration scripts. Return strict JSON.',
-      `Rewrite this short script slightly fresher while keeping the 3 tools (${stack.tools.map((t) => t.name).join(', ')}) and keeping the exact starting words for each beat (${stack.boundaryWords.join(', ')}).
-Trend context: ${trends.join(' | ') || 'AI productivity & automation'}
+      'You recreate trending AI/tech topics into fresh, punchy 24-32 second faceless Reel narration scripts. Return strict JSON.',
+      `Recreate a fresh original Reel inspired by today's trending topic (${trendInspiration.source}: "${trendInspiration.topic}"), keeping the 3 tools (${stack.tools.map((t) => t.name).join(', ')}) and keeping the exact starting words for each beat (${stack.boundaryWords.join(', ')}).
+Additional trend context: ${trends.join(' | ') || 'AI productivity & automation'}
 CTA keyword: ${brief.ctaKeyword}
 Return JSON: {"title": string, "script": string}`,
     );

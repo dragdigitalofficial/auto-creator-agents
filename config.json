@@ -1,7 +1,12 @@
 {
   "defaultMode": "auto",
-  "creatorHandle": "@yourhandle",
-  "brandName": "AutoCreator Studio",
+  "creatorHandle": "@helmvideos",
+  "fbPageId": "61598242494157",
+  "brandName": "HelmVideos AI Studio",
+  "dailySchedule": {
+    "reelsPerDay": 2,
+    "slotsUtc": ["13:00", "20:00"]
+  },
   "videoAdapter": "local-motion",
   "fps": 30,
   "width": 1080,

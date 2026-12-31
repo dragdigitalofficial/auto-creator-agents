@@ -2,8 +2,8 @@ name: Daily Multi-Agent Content Pipeline
 
 on:
   schedule:
-    # Runs daily at 13:00 UTC (6:00 PM PKT / 9:00 AM EDT)
-    - cron: '0 13 * * *'
+    # Runs TWICE daily: 13:00 UTC (6:00 PM PKT) and 20:00 UTC (1:00 AM PKT)
+    - cron: '0 13,20 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -32,6 +32,7 @@ concurrency:
 jobs:
   run-agents:
     runs-on: ubuntu-latest
+    environment: github-pages
     timeout-minutes: 30
 
     steps:
@@ -76,22 +77,32 @@ jobs:
           VIDEO_ADAPTER: ${{ secrets.VIDEO_ADAPTER || 'local-motion' }}
           ENABLE_AI_IMAGES: ${{ secrets.ENABLE_AI_IMAGES || '0' }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
-          CREATOR_HANDLE: ${{ secrets.CREATOR_HANDLE || '@yourhandle' }}
+          CREATOR_HANDLE: ${{ secrets.CREATOR_HANDLE || '@helmvideos' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY: ${{ secrets.YOUTUBE_PRIVACY || 'public' }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID || '61598242494157' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run || secrets.DRY_RUN || 'false' }}
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_DRY_RUN: ${{ inputs.dry_run }}
+          SECRET_DRY_RUN: ${{ secrets.DRY_RUN }}
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
-          if [ "$DRY_RUN" = "true" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            DRY="${DISPATCH_DRY_RUN:-false}"
+          else
+            DRY="${SECRET_DRY_RUN:-false}"
+          fi
+          echo "Running mode=$MODE | dry_run=$DRY | event=$EVENT_NAME"
+          if [ "$DRY" = "true" ]; then
+            export DRY_RUN=true
             node agents/orchestrator.mjs --mode "$MODE" --dry-run
           else
+            export DRY_RUN=false
             node agents/orchestrator.mjs --mode "$MODE"
           fi
 

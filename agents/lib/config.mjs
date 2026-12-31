@@ -22,7 +22,8 @@ export function loadConfig() {
 
   return {
     ...raw,
-    creatorHandle: process.env.CREATOR_HANDLE || raw.creatorHandle || '@yourhandle',
+    creatorHandle: process.env.CREATOR_HANDLE || raw.creatorHandle || '@helmvideos',
+    fbPageId: process.env.FB_PAGE_ID || raw.fbPageId || null,
     videoAdapter: process.env.VIDEO_ADAPTER || raw.videoAdapter || 'local-motion',
     dryRunEnv: dryRun,
   };

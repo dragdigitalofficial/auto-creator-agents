@@ -169,9 +169,9 @@ async function publishYouTube(mp4Path, metadata, config, dryRun) {
   return { status: 'published', id: data.id, url: `https://youtube.com/shorts/${data.id}` };
 }
 
-async function resolveMetaContext() {
+async function resolveMetaContext(config = {}) {
   const userToken = process.env.META_ACCESS_TOKEN || null;
-  let pageId = process.env.FB_PAGE_ID || null;
+  let pageId = process.env.FB_PAGE_ID || config.fbPageId || null;
   let igUserId = process.env.IG_USER_ID || null;
   let pageToken = userToken;
   let pageName = null;
@@ -407,7 +407,7 @@ async function cmdPublish(args, config) {
   console.log(`[agent-5:publish] Run=${brief.runId} | Mode=${brief.mode} | DryRun=${dryRun}`);
 
   const alerts = [];
-  const meta = !dryRun ? await resolveMetaContext() : { userToken: null, pageToken: null, pageId: process.env.FB_PAGE_ID || null, igUserId: process.env.IG_USER_ID || null, pageName: null, alerts: [] };
+  const meta = !dryRun ? await resolveMetaContext(config) : { userToken: null, pageToken: null, pageId: process.env.FB_PAGE_ID || config.fbPageId || null, igUserId: process.env.IG_USER_ID || null, pageName: null, alerts: [] };
   if (meta.alerts.length > 0) alerts.push(...meta.alerts);
 
   let releaseUrl = null;
@@ -482,7 +482,7 @@ async function cmdPublish(args, config) {
   console.log(`[agent-5:publish] Updated data/history.json (${history.runs.length} total runs)`);
 }
 
-async function pollLiveMetrics(history, analytics) {
+async function pollLiveMetrics(history, analytics, config = {}) {
   const alerts = [];
 
   // YouTube Data API v3 polling
@@ -539,7 +539,7 @@ async function pollLiveMetrics(history, analytics) {
   }
 
   // Meta Graph API polling (auto-discovers IG_USER_ID and Page Access Token)
-  const meta = await resolveMetaContext();
+  const meta = await resolveMetaContext(config);
   if (meta.alerts.length > 0) alerts.push(...meta.alerts);
 
   if (meta.userToken && meta.igUserId) {
@@ -732,7 +732,7 @@ async function cmdMonitor(config) {
   const history = readHistory();
   const analytics = readAnalytics();
 
-  const alerts = await pollLiveMetrics(history, analytics);
+  const alerts = await pollLiveMetrics(history, analytics, config);
   recomputeFeedbackScores(history, analytics);
   analytics.updatedAt = new Date().toISOString();
   analytics.alerts = alerts;
