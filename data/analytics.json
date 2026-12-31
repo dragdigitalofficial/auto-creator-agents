@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T16:12:01.519Z",
+  "updatedAt": "2026-12-31T16:19:20.316Z",
   "modeScores": {
     "anime-fight": {
       "runs": 8,
@@ -8,7 +8,7 @@
       "score": 1
     },
     "ai-tools": {
-      "runs": 2,
+      "runs": 3,
       "totalViews": 0,
       "totalEngagements": 0,
       "score": 1
@@ -29,6 +29,11 @@
       "runs": 1,
       "totalWeight": 1,
       "score": 1
+    },
+    "result-first": {
+      "runs": 1,
+      "totalWeight": 1,
+      "score": 1
     }
   },
   "platforms": {
@@ -45,13 +50,13 @@
       "totalPlays": 0,
       "totalLikes": 0,
       "totalComments": 0,
-      "reelsTracked": 1
+      "reelsTracked": 2
     },
     "facebook": {
       "connected": true,
       "followers": 0,
       "totalPlays": 0,
-      "reelsTracked": 1
+      "reelsTracked": 2
     }
   },
   "recommendations": [

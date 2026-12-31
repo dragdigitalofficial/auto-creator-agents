@@ -271,6 +271,35 @@
         "igLikes": 0,
         "igComments": 0
       }
+    },
+    {
+      "runId": "2026-12-31T16-15-57-tools",
+      "createdAt": "2026-12-31T16:15:58.061Z",
+      "mode": "ai-tools",
+      "hookStyle": "result-first",
+      "topicKey": "stack-research-workflow-newsletter",
+      "title": "Turn 1 Idea Into 30 Days of Content",
+      "ctaKeyword": "STACK",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "18514084609096917"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1715118860245815"
+        }
+      },
+      "metrics": {
+        "igLikes": 0,
+        "igComments": 0
+      }
     }
   ]
 }
