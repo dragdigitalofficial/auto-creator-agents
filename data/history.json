@@ -242,6 +242,35 @@
           "note": "FB Reel start failed: HTTP 400 ({\"error\":{\"message\":\"Unsupported post request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\\/\\/developers.facebook.com\\/docs\\/graph-api\",\"type\":\"GraphMethodException\")"
         }
       }
+    },
+    {
+      "runId": "2026-12-31T16-07-21-anime",
+      "createdAt": "2026-12-31T16:07:21.976Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "volt-09-vs-ryuji",
+      "title": "VOLT-09 vs RYUJI | Original AI Anime Duel",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "17911596765346371"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1051344624684551"
+        }
+      },
+      "metrics": {
+        "igLikes": 0,
+        "igComments": 0
+      }
     }
   ]
 }
