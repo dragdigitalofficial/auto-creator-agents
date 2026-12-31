@@ -1,6 +1,6 @@
 # Monetization & Live Channel Dashboard
 
-_Last updated: 2026-12-31T15:17:21.905Z_
+_Last updated: 2026-12-31T15:45:00.106Z_
 
 > **⚠️ Health & Token Alerts (3)**
 > - Meta Page 61598242494157 lookup HTTP 400: {"error":{"message":"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\/\/developers.facebook.com\/docs\/graph-api","type":"GraphMethodException",
