@@ -78,6 +78,10 @@ function writeFrame(stream, buffer) {
 function buildMetadata(brief, config) {
   const funnel = config.affiliateFunnels[brief.mode] || config.affiliateFunnels['ai-tools'];
   const kw = brief.ctaKeyword || funnel.keyword;
+  const trendLead =
+    brief.viralScore >= 50 && brief.trendInspiration?.shortTopic
+      ? `🔥 Trending today: ${brief.trendInspiration.shortTopic}\n\n`
+      : '';
 
   if (brief.mode === 'anime-fight') {
     const fa = brief.fighters.a;
@@ -86,10 +90,13 @@ function buildMetadata(brief, config) {
     return {
       runId: brief.runId,
       mode: brief.mode,
+      viralScore: brief.viralScore ?? null,
+      trendTopic: brief.trendInspiration?.topic || null,
       generatedAt: new Date().toISOString(),
       youtube: {
         title: ytTitle,
         description:
+          trendLead +
           `${fa.name} (${fa.title} — ${fa.ability}) collides with ${fb.name} (${fb.title} — ${fb.ability}) in this 100% original AI-assisted anime duel!\n\n` +
           `⚡ Want the exact AI workflow & prompts?\n${funnel.offerTitle}: ${funnel.linkPlaceholder}\n\n` +
           `Comment who takes Part 2 below!\n\n#Shorts #Anime #AIAnime #AnimeFight #OriginalAnime`,
@@ -98,6 +105,7 @@ function buildMetadata(brief, config) {
       },
       instagram: {
         caption:
+          trendLead +
           `Who actually wins: ${fa.name} (${fa.title}) vs ${fb.name} (${fb.title})? ⚡🔥\n\n` +
           `100% original anime duel made with our automated AI pipeline.\n\n` +
           `Comment "${kw}" and I'll DM you the exact workflow & prompts 👇\n\n` +
@@ -108,6 +116,7 @@ function buildMetadata(brief, config) {
       },
       facebook: {
         description:
+          trendLead +
           `${fa.name} vs ${fb.name} — Original AI Anime Duel!\n\n` +
           `Drop your vote in the comments for Part 2! Comment "${kw}" to get the AI tools we used.\n\n#Anime #AIAnime #Reels`,
       },
@@ -119,16 +128,20 @@ function buildMetadata(brief, config) {
   return {
     runId: brief.runId,
     mode: brief.mode,
+    viralScore: brief.viralScore ?? null,
+    trendTopic: brief.trendInspiration?.topic || null,
     generatedAt: new Date().toISOString(),
     youtube: {
       title: ytTitle,
       description:
+        trendLead +
         `${brief.title}\n\n${toolsList}\n\n⚡ Get all links & workflow:\n${funnel.linkPlaceholder}\n\n#Shorts #AITools #Productivity #TechHacks #AIWorkflows`,
       tags: ['shorts', 'ai tools', 'productivity', 'automation', 'tech hacks'],
       pinnedComment: `All 3 tool links here 👇 ${funnel.linkPlaceholder}\nWhich one are you testing first?`,
     },
     instagram: {
       caption:
+        trendLead +
         `${brief.title} ⚡\n\n${toolsList}\n\nComment "${kw}" and I'll send all 3 links straight to your DMs 👇\n\nSave this before it gets buried.\n\n#aitools #productivityhacks #aistack #techtools #aiworkflows #automation #reels`,
       hashtags: ['#aitools', '#productivityhacks', '#aistack', '#techtools', '#aiworkflows', '#automation', '#reels'],
       manychatKeyword: kw,
@@ -136,6 +149,7 @@ function buildMetadata(brief, config) {
     },
     facebook: {
       description:
+        trendLead +
         `${brief.title}\n\n${toolsList}\n\nComment "${kw}" for all 3 links!\n\n#AITools #TechHacks #Reels`,
     },
   };

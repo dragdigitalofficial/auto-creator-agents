@@ -541,6 +541,8 @@ async function cmdPublish(args, config) {
     hookStyle: brief.hookStyle,
     topicKey: brief.topicKey,
     title: brief.title,
+    viralScore: brief.viralScore ?? null,
+    trendTopic: brief.trendInspiration?.topic || null,
     ctaKeyword: brief.ctaKeyword,
     rendered: canRenderVideo,
     published,
@@ -759,7 +761,7 @@ function writeDashboardMarkdown(analytics, history, config) {
     .reverse()
     .map(
       (r) =>
-        `| \`${r.runId}\` | ${r.mode} | ${r.title} | ${r.published?.youtube?.status || '-'} | ${r.published?.instagram?.status || '-'} | ${r.published?.facebook?.status || '-'} |`
+        `| \`${r.runId}\` | ${r.mode} | ${r.title} | ${r.viralScore != null ? `${r.viralScore}/100` : '-'} | ${r.published?.youtube?.status || '-'} | ${r.published?.instagram?.status || '-'} | ${r.published?.facebook?.status || '-'} |`
     )
     .join('\n');
 
@@ -789,9 +791,9 @@ ${(analytics.recommendations || []).map((r) => `- ${r}`).join('\n')}
 
 ## 4. Recent Automated Runs (${(history.runs || []).length} total)
 
-| Run ID | Mode | Title | YouTube | Instagram | Facebook |
-| :--- | :--- | :--- | :---: | :---: | :---: |
-${recentRows || '| _No runs yet_ | - | - | - | - | - |'}
+| Run ID | Mode | Title | Viral Score | YouTube | Instagram | Facebook |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+${recentRows || '| _No runs yet_ | - | - | - | - | - | - |'}
 `;
 
   const outPath = path.join(REPO_ROOT, 'MONETIZATION_DASHBOARD.md');
