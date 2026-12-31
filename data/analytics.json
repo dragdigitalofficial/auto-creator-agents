@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-31T03:20:47.924Z",
+  "updatedAt": "2026-12-31T15:17:21.905Z",
   "modeScores": {
     "anime-fight": {
-      "runs": 6,
+      "runs": 7,
       "totalViews": 0,
       "totalEngagements": 0,
       "score": 1
@@ -16,8 +16,8 @@
   },
   "hookScores": {
     "vs-debate": {
-      "runs": 6,
-      "totalWeight": 6,
+      "runs": 7,
+      "totalWeight": 7,
       "score": 1
     },
     "time-saved": {
@@ -63,5 +63,9 @@
     "Cross-post every Reel to Facebook Reels and reply to the top 5 comments to unlock Reels monetization eligibility faster.",
     "Keep anime episodes 100% original characters (no copyrighted IP) to pass YouTube Inauthentic Content & Meta Originality monetization checks."
   ],
-  "alerts": []
+  "alerts": [
+    "Meta Page 61598242494157 lookup HTTP 400: {\"error\":{\"message\":\"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\\/\\/developers.facebook.com\\/docs\\/graph-api\",\"type\":\"GraphMethodException\",",
+    "Instagram Business/Creator account ID (IG_USER_ID) could not be auto-discovered. Confirm the IG account is Professional and linked to your Facebook Page.",
+    "Facebook metrics poll HTTP 400: {\"error\":{\"message\":\"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\\/\\/developers.facebook.com\\/docs\\/graph-api\",\"type\":\"GraphMethodException\","
+  ]
 }
