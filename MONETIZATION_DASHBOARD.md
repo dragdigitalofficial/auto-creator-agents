@@ -1,11 +1,8 @@
 # Monetization & Live Channel Dashboard
 
-_Last updated: 2026-12-31T15:45:00.106Z_
+_Last updated: 2026-12-31T16:03:45.179Z_
 
-> **⚠️ Health & Token Alerts (3)**
-> - Meta Page 61598242494157 lookup HTTP 400: {"error":{"message":"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\/\/developers.facebook.com\/docs\/graph-api","type":"GraphMethodException",
-> - Instagram Business/Creator account ID (IG_USER_ID) could not be auto-discovered. Confirm the IG account is Professional and linked to your Facebook Page.
-> - Facebook metrics poll HTTP 400: {"error":{"message":"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\/\/developers.facebook.com\/docs\/graph-api","type":"GraphMethodException",
+> **✅ Pipeline Health:** All configured APIs healthy — zero token or publish errors detected.
 
 ## 1. Platform Monetization Readiness
 
@@ -13,8 +10,8 @@ _Last updated: 2026-12-31T15:45:00.106Z_
 | :--- | :---: | :--- | :--- | :--- |
 | **YouTube Shorts (Subs)** | 🟡 Dry-Run | 0 subs | 1000 subs | `░░░░░░░░░░░░░░░░ 0.0%` |
 | **YouTube Shorts (Views)** | 🟡 Dry-Run | 0 views | 10,000,000 | `░░░░░░░░░░░░░░░░ 0.0%` |
-| **Instagram Reels** | 🟡 Dry-Run | 0 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.0%` |
-| **Facebook Reels** | 🟡 Dry-Run | 0 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.0%` |
+| **Instagram Reels** | 🟢 Live | 0 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.0%` |
+| **Facebook Reels** | 🟢 Live | 0 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.0%` |
 
 ## 2. Mode Performance (Feeds Agent 1 Decisions)
 
@@ -26,7 +23,6 @@ _Last updated: 2026-12-31T15:45:00.106Z_
 ## 3. Early Monetization Next Actions
 
 - Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.
-- Add `META_ACCESS_TOKEN` and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels (`IG_USER_ID` is auto-discovered if linked to your Page).
 - Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).
 - YouTube YPP needs 1000 more subscribers — pin an affiliate link comment on every Short to earn from Day 1.
 - Grow IG to 1000+ followers using ManyChat auto-DM triggers ("ANIME" / "STACK") to monetize early via recurring SaaS affiliates.

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T15:45:00.106Z",
+  "updatedAt": "2026-12-31T16:03:45.179Z",
   "modeScores": {
     "anime-fight": {
       "runs": 7,
@@ -40,7 +40,7 @@
       "videosTracked": 0
     },
     "instagram": {
-      "connected": false,
+      "connected": true,
       "followers": 0,
       "totalPlays": 0,
       "totalLikes": 0,
@@ -48,7 +48,7 @@
       "reelsTracked": 0
     },
     "facebook": {
-      "connected": false,
+      "connected": true,
       "followers": 0,
       "totalPlays": 0,
       "reelsTracked": 0
@@ -56,16 +56,11 @@
   },
   "recommendations": [
     "Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.",
-    "Add `META_ACCESS_TOKEN` and `FB_PAGE_ID` to GitHub Secrets to automate Instagram & Facebook Reels (`IG_USER_ID` is auto-discovered if linked to your Page).",
     "Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).",
     "YouTube YPP needs 1000 more subscribers — pin an affiliate link comment on every Short to earn from Day 1.",
     "Grow IG to 1000+ followers using ManyChat auto-DM triggers (\"ANIME\" / \"STACK\") to monetize early via recurring SaaS affiliates.",
     "Cross-post every Reel to Facebook Reels and reply to the top 5 comments to unlock Reels monetization eligibility faster.",
     "Keep anime episodes 100% original characters (no copyrighted IP) to pass YouTube Inauthentic Content & Meta Originality monetization checks."
   ],
-  "alerts": [
-    "Meta Page 61598242494157 lookup HTTP 400: {\"error\":{\"message\":\"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\\/\\/developers.facebook.com\\/docs\\/graph-api\",\"type\":\"GraphMethodException\",",
-    "Instagram Business/Creator account ID (IG_USER_ID) could not be auto-discovered. Confirm the IG account is Professional and linked to your Facebook Page.",
-    "Facebook metrics poll HTTP 400: {\"error\":{\"message\":\"Unsupported get request. Object with ID '61598242494157' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https:\\/\\/developers.facebook.com\\/docs\\/graph-api\",\"type\":\"GraphMethodException\","
-  ]
+  "alerts": []
 }
