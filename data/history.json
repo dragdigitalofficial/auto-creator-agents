@@ -328,6 +328,37 @@
         }
       },
       "metrics": {
+        "igLikes": 1,
+        "igComments": 0
+      }
+    },
+    {
+      "runId": "2027-01-01T20-43-47-auto",
+      "createdAt": "2027-01-01T20:43:47.905Z",
+      "mode": "ai-tools",
+      "hookStyle": "time-saved",
+      "topicKey": "stack-research-decks-study-s2",
+      "title": "3 Free AI Tools That Replace 5 Hours of Work (Edition 2)",
+      "viralScore": 85,
+      "trendTopic": "Best Free AI Video Generators 2027: Daily Credits Compared",
+      "ctaKeyword": "STACK",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "18076505165686130"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1090524974055908"
+        }
+      },
+      "metrics": {
         "igLikes": 0,
         "igComments": 0
       }
