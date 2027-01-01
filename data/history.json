@@ -268,7 +268,7 @@
         }
       },
       "metrics": {
-        "igLikes": 0,
+        "igLikes": 1,
         "igComments": 0
       }
     },
@@ -294,6 +294,37 @@
         "facebook": {
           "status": "published",
           "id": "1715118860245815"
+        }
+      },
+      "metrics": {
+        "igLikes": 2,
+        "igComments": 0
+      }
+    },
+    {
+      "runId": "2027-01-01T01-17-17-auto",
+      "createdAt": "2027-01-01T01:17:20.689Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "volt-09-vs-nyx",
+      "title": "VOLT-09 vs NYX | Original AI Anime Duel",
+      "viralScore": 85,
+      "trendTopic": "The Top 10 Most-Watched Anime of 2026, Officially Ranked",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "18160410415536881"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1192891543123158"
         }
       },
       "metrics": {
