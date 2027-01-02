@@ -1,6 +1,6 @@
 # Monetization & Live Channel Dashboard
 
-_Last updated: 2027-01-02T10:52:33.874Z_
+_Last updated: 2027-01-02T11:11:12.306Z_
 
 > **✅ Pipeline Health:** All configured APIs healthy — zero token or publish errors detected.
 
@@ -11,7 +11,7 @@ _Last updated: 2027-01-02T10:52:33.874Z_
 | **YouTube Shorts (Subs)** | 🟡 Dry-Run | 0 subs | 1000 subs | `░░░░░░░░░░░░░░░░ 0.0%` |
 | **YouTube Shorts (Views)** | 🟡 Dry-Run | 0 views | 10,000,000 | `░░░░░░░░░░░░░░░░ 0.0%` |
 | **Instagram Reels** | 🟢 Live | 2 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.2%` |
-| **Facebook Reels** | 🟢 Live | 1 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.1%` |
+| **Facebook Reels** | 🟢 Live | 2 followers | 1000 followers | `░░░░░░░░░░░░░░░░ 0.2%` |
 
 ## 2. Mode Performance (Feeds Agent 1 Decisions)
 
@@ -32,7 +32,7 @@ _Last updated: 2027-01-02T10:52:33.874Z_
 
 | Run ID | Mode | Title | Viral Score | YouTube | Instagram | Facebook |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| `2027-01-02T10-49-36-anime` | anime-fight | Kaze vs Ren: Void Cleave vs Dragon Flash | 85/100 | dry-run | published | published |
+| `2027-01-02T11-07-07-anime` | anime-fight | Kaze vs Ren Roof Clash | 85/100 | dry-run | published | published |
 | `2027-01-02T09-14-29-anime` | anime-fight | Vespera vs Ryuji 2026 Duel | 85/100 | dry-run | published | published |
 | `2027-01-02T08-54-16-anime` | anime-fight | VESPERA vs AEGIS-K | Original AI Anime Duel | 85/100 | dry-run | published | published |
 | `2027-01-01T20-43-47-auto` | ai-tools | 3 Free AI Tools That Replace 5 Hours of Work (Edition 2) | 85/100 | dry-run | published | published |

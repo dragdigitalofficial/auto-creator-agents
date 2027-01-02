@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T10:52:33.874Z",
+  "updatedAt": "2027-01-02T11:11:12.306Z",
   "modeScores": {
     "anime-fight": {
       "runs": 12,
@@ -54,7 +54,7 @@
     },
     "facebook": {
       "connected": true,
-      "followers": 1,
+      "followers": 2,
       "totalPlays": 0,
       "reelsTracked": 7
     }

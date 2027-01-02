@@ -424,6 +424,37 @@
         "igLikes": 1,
         "igComments": 0
       }
+    },
+    {
+      "runId": "2027-01-02T11-07-07-anime",
+      "createdAt": "2027-01-02T11:07:08.901Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kaze-vs-ren",
+      "title": "Kaze vs Ren Roof Clash",
+      "viralScore": 85,
+      "trendTopic": "Best One Piece Games on Switch, PS5 and Mobile: Our Top 7",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "18069601655717290"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1033149746058075"
+        }
+      },
+      "metrics": {
+        "igLikes": 0,
+        "igComments": 0
+      }
     }
   ]
 }
