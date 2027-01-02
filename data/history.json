@@ -455,6 +455,35 @@
         "igLikes": 0,
         "igComments": 0
       }
+    },
+    {
+      "runId": "2027-01-02T12-06-02-anime",
+      "createdAt": "2027-01-02T12:06:06.268Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kaze-vs-sora",
+      "title": "Kaze vs Sora Rooftop Showdown",
+      "viralScore": 85,
+      "trendTopic": "The 5 Best Anime Episodes of 2026, Ranked",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "instagram": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "facebook": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        }
+      }
     }
   ]
 }
