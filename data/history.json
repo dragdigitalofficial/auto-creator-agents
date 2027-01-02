@@ -513,6 +513,35 @@
           "note": "DRY_RUN=true"
         }
       }
+    },
+    {
+      "runId": "2027-01-02T12-58-46-anime",
+      "createdAt": "2027-01-02T12:58:46.634Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kaze-vs-akane",
+      "title": "Kaze vs Akane Rooftop Showdown",
+      "viralScore": 85,
+      "trendTopic": "5 Masterpiece Anime Like Solo Leveling Where the Whole Party Gets Stronger",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "instagram": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "facebook": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        }
+      }
     }
   ]
 }
