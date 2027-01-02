@@ -529,18 +529,190 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
   const funnel = config.affiliateFunnels['anime-fight'];
   const styleLock = roster.styleLock;
 
-  const script =
-    `Watch what happens when ${fighterA.name} collides with ${fighterB.name}. ` +
-    `First, ${fighterA.name} leaps from the shadows and slams ${fighterA.ability} straight down with explosive force! ` +
-    `Then ${fighterB.name} blocks the strike and explodes back with a blazing ${fighterB.ability} counter! ` +
-    `Clash! Pure anime power tears the night sky apart! Who survives this fight? Comment below!`;
+  const isKairoRenji = fighterA.id === 'kairo' && fighterB.id === 'renji';
+
+  const script = isKairoRenji
+    ? `Watch Kairo step straight through the flames. ` +
+      `First, he rips open a void crater across Tokyo. ` +
+      `Next, Renji vaults the overpass in shadow feathers. ` +
+      `Look, his crimson eyes ignite. ` +
+      `Now, a forty-foot flame titan slams down! ` +
+      `Clash! Void versus Crimson Flame — who takes round two?`
+    : `Watch ${fighterA.name} step through the smoke against ${fighterB.name}. ` +
+      `First, ${fighterA.name} unleashes ${fighterA.ability}. ` +
+      `Next, ${fighterB.name} dodges across the neon overpass. ` +
+      `Look, his eyes ignite with raw power. ` +
+      `Now, ${fighterB.name} summons a colossal ${fighterB.weapon}! ` +
+      `Clash! Who takes round two? Comment below!`;
+
+  const scenes = isKairoRenji
+    ? [
+        {
+          id: 'hook',
+          boundaryWord: 'Watch',
+          badge: 'KAIRO',
+          headline: `${fighterA.name} VS ${fighterB.name}`,
+          subtext: `${fighterA.title} vs ${fighterB.title}`,
+          accentColor: fighterA.accent,
+          secondaryColor: fighterB.accent,
+          seedImage: 'shot-1.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Medium front 3D cinematic shot of ${fighterA.visual} walking calmly straight toward the camera out of roaring volumetric orange flames and swirling sparks on a rain-slicked Tokyo night street, orange backlight, cool blue reflections on his wet coat.`,
+          motionPrompt: 'Smooth slow push-in camera as the silver-haired 3D anime fighter walks calmly forward out of roaring flames, hair and wet black coat swaying in hot wind, glowing embers rising, crisp 3D CGI anime animation, 24fps.',
+        },
+        {
+          id: 'attack',
+          boundaryWord: 'First',
+          badge: fighterA.ability.toUpperCase(),
+          headline: fighterA.name,
+          subtext: fighterA.ability,
+          accentColor: fighterA.accent,
+          secondaryColor: fighterB.accent,
+          seedImage: 'shot-2.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Extreme high-angle bird's-eye 3D view of a neon-lit rain-wet Tokyo crosswalk at night, ${fighterA.visual} standing in the center extending one arm toward a blinding cyan-blue volumetric energy sphere tearing up asphalt and bending streetlights inward, debris suspended midair.`,
+          motionPrompt: 'Dynamic fast zoom-out from overhead, the cyan-blue 3D energy sphere violently pulses and implodes, cracking asphalt chunks and street debris swirl inward with glowing electric arcs, explosive 3D anime CGI sakuga action.',
+        },
+        {
+          id: 'dodge',
+          boundaryWord: 'Next',
+          badge: fighterB.name,
+          headline: fighterB.name,
+          subtext: fighterB.title,
+          accentColor: fighterB.accent,
+          secondaryColor: fighterA.accent,
+          seedImage: 'shot-3.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Dramatic diagonal high-angle 3D shot of ${fighterB.visual} crouching and skidding to a halt atop a wet steel pedestrian overpass at night, dozens of 3D black shadow crows and glowing red embers bursting around him, cyan explosion glowing in the street far below.`,
+          motionPrompt: 'Fast sweeping camera pan tracking the black-haired 3D fighter skidding across the wet steel overpass, dark crimson-trimmed cloak whipping violently in wind, black crows and red sparks scatter upward, fluid 3D anime action.',
+        },
+        {
+          id: 'ignite',
+          boundaryWord: 'Look',
+          badge: 'IGNITION',
+          headline: fighterB.name,
+          subtext: 'EYES IGNITE',
+          accentColor: fighterB.accent,
+          secondaryColor: '#ea580c',
+          seedImage: 'shot-4.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Extreme 3D cinematic close-up on the face of ${fighterB.visual}, glowing crimson-red eyes igniting with sharp luminous geometric rings, fiery red-orange volumetric aura reflecting on sculpted skin against a blurred dark Tokyo night cityscape.`,
+          motionPrompt: 'Intense rapid zoom-in toward his glowing crimson 3D eyes as bright red energy flares outward like lightning, strands of long black hair whipping across his face, fiery aura rippling behind him, crisp 3D anime close-up.',
+        },
+        {
+          id: 'titan',
+          boundaryWord: 'Now',
+          badge: 'BOSS FORM',
+          headline: 'FLAME TITAN',
+          subtext: fighterB.ability,
+          accentColor: '#ea580c',
+          secondaryColor: fighterA.accent,
+          seedImage: 'shot-5.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Epic wide 3D scale-contrast shot on a shattered wet neon avenue at night: tiny ${fighterA.visual} standing calmly in the bottom-left street crackling with cyan lightning, facing a colossal 40-foot blazing orange-red 3D skeletal samurai spirit rising above the overpass on the right with ${fighterB.name} floating inside its chest, winding back a massive flaming fist.`,
+          motionPrompt: 'Sweeping low-angle dramatic 3D camera arc, the colossal blazing crimson skeletal samurai titan roars with fire trails and swings its massive flaming fist downward toward the cyan-glowing fighter below, shockwaves shaking sparks and shattered glass.',
+        },
+        {
+          id: 'clash',
+          boundaryWord: 'Clash',
+          badge: 'FINAL CLASH',
+          headline: 'WHO WINS?',
+          subtext: 'VOID VS CRIMSON FLAME',
+          accentColor: fighterA.accent,
+          secondaryColor: fighterB.accent,
+          seedImage: 'shot-6.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Massive 3D anime clash explosion filling a night Tokyo intersection between wet glass skyscrapers: blinding cyan volumetric lightning colliding head-on with a towering wave of crimson-orange fire, billowing backlit 3D smoke clouds, white-hot impact flash dead-center, floating shattered concrete.`,
+          motionPrompt: 'Explosive shockwave camera shake, blinding cyan and crimson volumetric energy erupts outward in fast speed ramp, billowing red-backlit 3D smoke clouds and glowing embers blast straight toward the camera, epic 3D anime climax.',
+        },
+      ]
+    : [
+        {
+          id: 'hook',
+          boundaryWord: 'Watch',
+          badge: fighterA.name,
+          headline: `${fighterA.name} VS ${fighterB.name}`,
+          subtext: `${fighterA.title} vs ${fighterB.title}`,
+          accentColor: fighterA.accent,
+          secondaryColor: fighterB.accent,
+          seedImage: 'shot-1.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Medium front 3D cinematic shot of ${fighterA.visual} walking calmly straight toward the camera out of roaring volumetric energy and swirling sparks on a rain-slicked Tokyo night street.`,
+          motionPrompt: `Smooth slow push-in 3D camera as ${fighterA.name} walks forward calmly, hair and coat swaying in wind, glowing embers rising, crisp 3D anime CGI animation.`,
+        },
+        {
+          id: 'attack',
+          boundaryWord: 'First',
+          badge: fighterA.ability.toUpperCase(),
+          headline: fighterA.name,
+          subtext: fighterA.ability,
+          accentColor: fighterA.accent,
+          secondaryColor: fighterB.accent,
+          seedImage: 'shot-2.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Extreme high-angle bird's-eye 3D shot over a neon Tokyo intersection: ${fighterA.visual} unleashing ${fighterA.ability} tearing up asphalt and levitating debris with volumetric energy.`,
+          motionPrompt: `Fast dramatic overhead zoom-out as ${fighterA.ability} pulses and rips up concrete chunks with glowing shockwave arcs, fluid 3D anime CGI fight.`,
+        },
+        {
+          id: 'dodge',
+          boundaryWord: 'Next',
+          badge: fighterB.name,
+          headline: fighterB.name,
+          subtext: fighterB.title,
+          accentColor: fighterB.accent,
+          secondaryColor: fighterA.accent,
+          seedImage: 'shot-3.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Dynamic diagonal 3D shot of ${fighterB.visual} dodging and skidding atop a wet steel pedestrian overpass at night as ${fighterA.name}'s blast lights up the street below.`,
+          motionPrompt: `Fast sweeping 3D camera pan tracking ${fighterB.name} skidding across the wet steel overpass, cloak whipping violently in wind, sparks scattering upward.`,
+        },
+        {
+          id: 'ignite',
+          boundaryWord: 'Look',
+          badge: 'IGNITION',
+          headline: fighterB.name,
+          subtext: 'POWER AWAKENED',
+          accentColor: fighterB.accent,
+          secondaryColor: fighterA.accent,
+          seedImage: 'shot-4.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Extreme 3D cinematic close-up on the fierce face of ${fighterB.visual}, eyes igniting with blazing energy rings against a dark neon Tokyo night bokeh.`,
+          motionPrompt: `Intense rapid 3D zoom-in on glowing eyes as energy flares outward, hair whipping dramatically across face, volumetric aura rippling.`,
+        },
+        {
+          id: 'titan',
+          boundaryWord: 'Now',
+          badge: 'FINAL FORM',
+          headline: fighterB.weapon.toUpperCase(),
+          subtext: fighterB.ability,
+          accentColor: fighterB.accent,
+          secondaryColor: fighterA.accent,
+          seedImage: 'shot-5.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Epic wide scale-contrast 3D boss-fight shot on a shattered wet neon street: ${fighterA.visual} on the left facing ${fighterB.visual} rising with a colossal blazing 40-foot spirit avatar of ${fighterB.weapon} winding back a strike.`,
+          motionPrompt: `Sweeping low-angle 3D camera arc as the colossal energy avatar roars and swings downward toward ${fighterA.name}, wind shockwaves shattering glass and sparks.`,
+        },
+        {
+          id: 'clash',
+          boundaryWord: 'Clash',
+          badge: 'FINAL CLASH',
+          headline: 'WHO WINS?',
+          subtext: `${fighterA.ability} × ${fighterB.ability}`,
+          accentColor: fighterA.accent,
+          secondaryColor: fighterB.accent,
+          seedImage: 'shot-6.png',
+          transitionToNext: false,
+          visualPrompt: `${styleLock}. Massive 3D anime clash explosion between wet Tokyo skyscrapers: ${fighterA.name}'s ${fighterA.ability} colliding head-on with ${fighterB.name}'s ${fighterB.ability}, billowing backlit smoke, white-hot impact flash dead-center.`,
+          motionPrompt: `Explosive 3D shockwave camera shake, colliding beams erupt outward with speed ramp, backlit smoke clouds and glowing debris blasting toward camera.`,
+        },
+      ];
 
   return {
     runId,
     createdAt: new Date().toISOString(),
     mode: 'anime-fight',
     hookStyle: 'vs-debate',
-    title: `${fighterA.name} vs ${fighterB.name} | Anime Fight Duel`,
+    title: `${fighterA.name} vs ${fighterB.name} | 3D Anime Fight`,
     topicKey,
     script,
     voice: voiceCfg.voice,
@@ -549,56 +721,7 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
     affiliateOffer: funnel.offerTitle,
     trendSignals: trends,
     fighters: { a: fighterA, b: fighterB },
-    scenes: [
-      {
-        id: 'staredown',
-        boundaryWord: 'Watch',
-        badge: 'ANIME DUEL',
-        headline: `${fighterA.name} VS ${fighterB.name}`,
-        subtext: `${fighterA.title} vs ${fighterB.title}`,
-        accentColor: fighterA.accent,
-        secondaryColor: fighterB.accent,
-        seedImage: 'scene-1-staredown.png',
-        visualPrompt: `${styleLock}. Wide dramatic battleground on a ruined moonlit Tokyo skyscraper rooftop at night: on the left ${fighterA.visual}, charging forward; on the right ${fighterB.visual}, crouched in a blazing fighting stance. Lightning cracks between them, concrete shatters underfoot, both fighters locked on each other.`,
-        motionPrompt: 'Dynamic anime fight opening, fast camera push-in between both fighters as they lunge toward each other, billowing coats, crackling lightning and flying concrete debris, explosive energy aura, fluid 2D cel-shaded sakuga animation.',
-      },
-      {
-        id: 'slash',
-        boundaryWord: 'First',
-        badge: fighterA.name,
-        headline: fighterA.name,
-        subtext: fighterA.ability,
-        accentColor: fighterA.accent,
-        secondaryColor: fighterB.accent,
-        seedImage: 'scene-2-slash.png',
-        visualPrompt: `${styleLock}. Dynamic low-angle mid-battle action frame: ${fighterA.visual} leaps through the night air crashing ${fighterA.weapon} diagonally downward onto ${fighterB.visual} blocking the strike with crossed forearms. Massive sparks, impact shockwave, shattered rooftop debris flying outward.`,
-        motionPrompt: 'Explosive anime sword clash, rapid downward slash smashing onto glowing forearms, showering bright sparks, heavy weapon recoil, dynamic camera shake, flying debris and speed lines, fluid 2D cel-shaded sakuga fight animation.',
-      },
-      {
-        id: 'counter',
-        boundaryWord: 'Then',
-        badge: fighterB.name,
-        headline: fighterB.name,
-        subtext: fighterB.ability,
-        accentColor: fighterB.accent,
-        secondaryColor: fighterA.accent,
-        seedImage: 'scene-3-counter.png',
-        visualPrompt: `${styleLock}. Explosive close-quarters anime counter-attack: ${fighterB.visual} ducks under the strike and drives a blinding ${fighterB.ability} uppercut directly into ${fighterA.visual}'s torso. Shockwave rings, shattered glass, wind speed lines across a ruined moonlit rooftop.`,
-        motionPrompt: 'High-speed anime counter punch impact, shockwave ring bursting outward from torso hit, wind gusts and shattered glass flying past camera, fierce hair and coat whip physics, whip-pan zoom, fluid 2D cel-shaded sakuga animation.',
-      },
-      {
-        id: 'clash',
-        boundaryWord: 'Clash',
-        badge: 'FINAL CLASH',
-        headline: 'WHO WINS?',
-        subtext: `${fighterA.ability} × ${fighterB.ability}`,
-        accentColor: fighterA.accent,
-        secondaryColor: fighterB.accent,
-        seedImage: 'scene-4-clash.png',
-        visualPrompt: `${styleLock}. Apocalyptic mid-air anime climax collision: BOTH fighters suspended mid-air colliding head-on in the center — ${fighterA.visual} unleashing a colossal ${fighterA.ability} beam directly into ${fighterB.visual}'s blinding ${fighterB.ability} shockwave blast. Dark night sky tearing apart with blinding impact light and orbiting boulders.`,
-        motionPrompt: 'Insane anime climax beam clash, both fighters surging forward mid-air as colossal energy waves collide violently in the center, blinding flash pulses, violent camera shake, orbiting shattered boulders, intense sakuga arcs and sparks.',
-      },
-    ],
+    scenes,
   };
 }
 
@@ -720,29 +843,43 @@ async function main() {
       brief.title = `${fighterA.name} vs ${fighterB.name} (${cycleLabel}) | Anime Fight Duel`;
     }
 
-    // Optional LLM script upgrade when API key is configured
+    // Autonomous GitHub 3D Anime Script & 6-Shot Storyboard Agent (Gemini)
     const llm = await generateStructuredJson(
-      'You write short, adrenaline-packed 15-18 second shonen anime fight narration scripts for vertical Reels/Shorts. Return strict JSON.',
-      `Current trending anime vibe (subtle inspiration only, do NOT quote headlines): "${trendInspiration.topic}"\n\nWrite a hype 4-beat combat narration for an original shonen anime fight between ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) and ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}).
-Constraints:
-- 38 to 52 words total (~15 to 18 seconds spoken fast).
-- Must follow this exact 4-beat action order with these exact transition words:
-  1. Start with "Watch" (both fighters charge at each other on a moonlit rooftop).
-  2. "First" (${fighterA.name} attacks with ${fighterA.weapon} / ${fighterA.ability}, slamming straight down).
-  3. "Then" (${fighterB.name} counters with a blazing ${fighterB.ability} strike slamming ${fighterA.name} back).
-  4. "Clash" (both unleash their ultimate energy head-on mid-air, ending with "Who wins this fight? Comment below!").
-- Zero marketing pitches! Do NOT mention AI, workflows, prompts, DMs, or link in bio.
-- Zero copyrighted anime character names (100% original & monetizable).
-Return JSON: {"title": string, "script": string}`,
+      'You are a 3D anime fight director writing punchy 15-17 second 6-shot vertical Reels/Shorts scripts and camera motion prompts. Return strict JSON.',
+      `Current trending anime vibe (subtle inspiration only, do NOT quote headlines): "${trendInspiration.topic}"
+
+Fighters:
+- Fighter A: ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) — ${fighterA.visual}
+- Fighter B: ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}) — ${fighterB.visual}
+
+Write a razor-sharp 6-beat narration (36 to 48 words total, fast 15-17s) with these exact starting beat words in order:
+1. "Watch" (Hook: Fighter A walks calmly through fire/smoke)
+2. "First" (Attack: overhead void/energy strike tearing up Tokyo street)
+3. "Next" (Dodge: Fighter B vaults/skids across overpass with particles)
+4. "Look" (Beat-drop setup: extreme close-up, glowing eyes ignite)
+5. "Now" (Money shot: colossal 40-ft spirit/titan avatar swings down)
+6. "Clash" (Climax: massive energy collision, ending with "Who takes round two?")
+Zero marketing pitches (no AI/workflow/prompt/DM mentions) and zero copyrighted anime names.
+Return JSON: {"title": string, "script": string, "shots": [{"id": "hook"|"attack"|"dodge"|"ignite"|"titan"|"clash", "visualPrompt": string, "motionPrompt": string}]}`,
     );
-    if (isValidLlmScript(llm?.data?.script, llm?.data?.title, ['watch', 'first', 'then', 'clash'])) {
+    if (isValidLlmScript(llm?.data?.script, llm?.data?.title, ['watch', 'first', 'then'.replace('then', 'next'), 'look', 'now', 'clash'])) {
       const llmWords = llm.data.script.trim().split(/\s+/).filter(Boolean).length;
-      if (llmWords >= 34 && llmWords <= 65 && !/\b(ai|workflow|prompt|dm|dms)\b/i.test(llm.data.script)) {
+      if (llmWords >= 32 && llmWords <= 60 && !/\b(ai|workflow|prompt|dm|dms)\b/i.test(llm.data.script)) {
         brief.script = llm.data.script.trim();
         brief.scenes[0].boundaryWord = 'Watch';
         brief.title = String(llm.data.title).trim().slice(0, 95);
         brief.llmProvider = llm.provider;
-        console.log(`[agent-1:research] Script enhanced by ${llm.provider} (${llm.model})`);
+        // Apply custom Gemini 6-shot 3D storyboard prompts for future matchups (preserve bespoke kairo-vs-renji prompts)
+        if (topicKey !== 'kairo-vs-renji' && Array.isArray(llm?.data?.shots) && llm.data.shots.length === 6) {
+          for (let sIdx = 0; sIdx < 6; sIdx++) {
+            const shot = llm.data.shots[sIdx];
+            if (shot?.visualPrompt && shot?.motionPrompt) {
+              brief.scenes[sIdx].visualPrompt = `${roster.styleLock}. ${String(shot.visualPrompt).trim()}`;
+              brief.scenes[sIdx].motionPrompt = String(shot.motionPrompt).trim();
+            }
+          }
+        }
+        console.log(`[agent-1:research] Script & 6-shot storyboard enhanced by ${llm.provider} (${llm.model})`);
       }
     }
   } else {

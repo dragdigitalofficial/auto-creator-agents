@@ -1,71 +1,71 @@
 {
-  "styleLock": "2D cel-shaded dark modern shonen anime sakuga animation, MAPPA and ufotable cinematic lighting, sharp black ink outlines, explosive dynamic sparks, atmospheric moonlit night debris, ultra-crisp 9:16 full-bleed cinema frame, zero text, zero logos, zero watermarks, zero split screen, zero UI",
+  "styleLock": "Full-3D stylized anime donghua CGI cinema frame, Unreal Engine 5 rendering, sculpted 3D anime character models, subsurface skin shading, volumetric rain fire and lightning particles, raytraced wet neon Tokyo reflections, cinematic depth of field, ultra-crisp 9:16 vertical full-bleed frame, zero text, zero logos, zero watermarks, zero UI, zero split screen",
   "fighters": [
     {
-      "id": "kaze",
-      "name": "KAZE",
-      "title": "Crimson Blade",
-      "weapon": "Obsidian Greatsword",
-      "ability": "Void Cleave",
-      "accent": "#f43f5e",
-      "secondary": "#18181b",
-      "visual": "teenage shonen anime swordsman with spiky ash-silver hair, fierce glowing crimson-gold eyes, tattered black long combat coat billowing in the wind, wielding a colossal jagged obsidian-and-crimson energy greatsword",
-      "seedImage": "scene-2-slash.png"
-    },
-    {
-      "id": "ren",
-      "name": "REN",
-      "title": "Cursed Flame",
-      "weapon": "Azure Fists",
-      "ability": "Dragon Flash",
+      "id": "kairo",
+      "name": "KAIRO",
+      "title": "Void Lightning",
+      "weapon": "Void Sphere",
+      "ability": "Cyan Implosion",
       "accent": "#22d3ee",
-      "secondary": "#1e3a8a",
-      "visual": "teenage shonen anime brawler with spiky jet-black hair with crimson tips, fierce glowing electric-cyan eyes, torn dark-navy high-collar martial arts jacket, bare fists engulfed in roaring electric-cyan cursed flames",
-      "seedImage": "scene-3-counter.png"
-    },
-    {
-      "id": "sora",
-      "name": "SORA",
-      "title": "Hollow Reaper",
-      "weapon": "Crescent Katana",
-      "ability": "Eclipse Fang",
-      "accent": "#60a5fa",
       "secondary": "#0f172a",
-      "visual": "sharp-featured shonen anime swordsman with raven-black hair, piercing ice-blue eyes, white-and-black haori coat flapping dynamically, wielding a blazing electric-blue katana",
-      "seedImage": "scene-2-slash.png"
+      "visual": "young 3D stylized anime man with sculpted messy silver-white hair, sleek dark round sunglasses, tall-collar matte-black tactical coat glistening with rain, calm smirk, glowing cyan-blue volumetric lightning aura",
+      "seedImage": "shot-1.png"
     },
     {
-      "id": "daiki",
-      "name": "DAIKI",
-      "title": "Thunder Striker",
-      "weapon": "Storm Fists",
-      "ability": "Sky Breaker",
-      "accent": "#facc15",
-      "secondary": "#1e1b4b",
-      "visual": "energetic shonen anime fighter with wild spiky golden hair, dark sleeveless combat vest, fists and body crackling with blinding yellow-white lightning aura",
-      "seedImage": "scene-3-counter.png"
+      "id": "renji",
+      "name": "RENJI",
+      "title": "Crimson Shadow",
+      "weapon": "Flame Titan",
+      "ability": "Skeletal Inferno",
+      "accent": "#f43f5e",
+      "secondary": "#ea580c",
+      "visual": "sharp-featured 3D stylized anime man with long flowing jet-black hair framing his face, dark charcoal tactical cloak with glowing crimson trim, intense glowing red eyes, swirling 3D black shadow feathers and floating crimson embers",
+      "seedImage": "shot-3.png"
     },
     {
-      "id": "akane",
-      "name": "AKANE",
-      "title": "Blood Scythe",
-      "weapon": "Scarlet Reaver",
-      "ability": "Crimson Bloom",
-      "accent": "#ef4444",
-      "secondary": "#3b0764",
-      "visual": "fierce shonen anime heroine with flowing scarlet hair, sharp amber eyes, sleek dark combat uniform, wielding a colossal glowing crimson energy scythe",
-      "seedImage": "scene-2-slash.png"
-    },
-    {
-      "id": "zero",
-      "name": "ZERO",
-      "title": "Void Sorcerer",
-      "weapon": "Gravity Spheres",
-      "ability": "Infinite Collapse",
+      "id": "vexa",
+      "name": "VEXA",
+      "title": "Plasma Ronin",
+      "weapon": "Twin Plasma Blades",
+      "ability": "Neon Sever",
       "accent": "#a855f7",
-      "secondary": "#0284c7",
-      "visual": "calm lethal shonen anime sorcerer with messy snow-white hair, glowing sky-blue anime eyes, dark tailored high-collar coat, surrounded by hovering violet-blue gravity energy spheres",
-      "seedImage": "scene-3-counter.png"
+      "secondary": "#ec4899",
+      "visual": "sleek 3D stylized anime swordswoman with sculpted violet-black ponytail, armored matte-black combat jacket with neon magenta trim, dual glowing violet plasma katanas trailing light ribbons",
+      "seedImage": "shot-2.png"
+    },
+    {
+      "id": "ryuen",
+      "name": "RYUEN",
+      "title": "Frost Sovereign",
+      "weapon": "Glacier Dragon",
+      "ability": "Absolute Zero",
+      "accent": "#38bdf8",
+      "secondary": "#e2e8f0",
+      "visual": "commanding 3D stylized anime warrior with swept silver-blue hair, white-and-obsidian armored long coat frosted in ice crystals, glowing pale-blue eyes, coiled 3D translucent frost dragon spirit behind him",
+      "seedImage": "shot-5.png"
+    },
+    {
+      "id": "zayn",
+      "name": "ZAYN",
+      "title": "Gravity Lancer",
+      "weapon": "Singularity Spear",
+      "ability": "Event Horizon",
+      "accent": "#facc15",
+      "secondary": "#4f46e5",
+      "visual": "sharp-eyed 3D stylized anime lancer with short spiky jet-black hair, dark slate cyber-armor coat with gold energy seams, wielding a massive floating obsidian gravity spear crackling with golden-indigo arcs",
+      "seedImage": "shot-4.png"
+    },
+    {
+      "id": "sera",
+      "name": "SERA",
+      "title": "Astral Phoenix",
+      "weapon": "Solar Wings",
+      "ability": "Supernova Dive",
+      "accent": "#fb923c",
+      "secondary": "#facc15",
+      "visual": "radiant 3D stylized anime fighter with flowing amber-gold hair, sculpted ivory-and-crimson battle coat, blazing translucent 3D solar phoenix wings erupting behind her shoulders",
+      "seedImage": "shot-6.png"
     }
   ]
 }

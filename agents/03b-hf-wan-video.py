@@ -148,7 +148,7 @@ def main() -> None:
     parser.add_argument("--last-image", default=None)
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--duration", type=float, default=3.8)
+    parser.add_argument("--duration", type=float, default=3.0)
     parser.add_argument(
         "--spaces",
         default="Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,prithivMLmods/Wan2.2-Fast,prashant-AI-ML/Wan-2.2-pro-Superb",

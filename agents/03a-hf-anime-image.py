@@ -53,6 +53,15 @@ def save_output(src: str, out_path: str) -> None:
         os.remove(out_path)
         raise RuntimeError(f"Generated image too small ({size} bytes)")
 
+    # Normalize webp/jpeg bytes to genuine RGB PNG so Wan2.2-Fast data URI matches image/png
+    try:
+        from PIL import Image
+
+        with Image.open(out_path) as im:
+            im.convert("RGB").save(out_path, format="PNG")
+    except Exception:
+        pass
+
 
 def run_space(space_id: str, prompt: str, hf_token: str | None) -> str:
     from gradio_client import Client
@@ -104,26 +113,39 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     parser.add_argument(
         "--spaces",
-        default="Asahina2K/animagine-xl-4.0,black-forest-labs/FLUX.1-schnell",
+        default="black-forest-labs/FLUX.1-schnell,Asahina2K/animagine-xl-4.0",
     )
     args = parser.parse_args()
 
-    hf_token = os.environ.get("HF_TOKEN") or None
+    raw_tokens = [
+        os.environ.get("HF_TOKEN"),
+        os.environ.get("HF_TOKEN_2"),
+        os.environ.get("HF_TOKEN_3"),
+    ]
+    tokens = [t.strip() for t in raw_tokens if t and t.strip()]
+    if not tokens:
+        tokens = [None]
+
     spaces = [s.strip() for s in args.spaces.split(",") if s.strip()]
     last_err = None
 
-    for space_id in spaces:
-        try:
-            src = run_space(space_id, args.prompt, hf_token)
-            save_output(src, args.out)
-            size_kb = os.path.getsize(args.out) / 1024
-            print(f"OK:{space_id} ({size_kb:.0f} KB)")
-            return
-        except Exception as err:
-            last_err = str(err)[:220]
-            print(f"[hf-anime-img] {space_id} failed: {last_err}", file=sys.stderr)
+    for tok_idx, tok in enumerate(tokens, start=1):
+        for space_id in spaces:
+            try:
+                src = run_space(space_id, args.prompt, tok)
+                save_output(src, args.out)
+                size_kb = os.path.getsize(args.out) / 1024
+                print(f"OK:{space_id} (token#{tok_idx}, {size_kb:.0f} KB)")
+                return
+            except Exception as err:
+                err_txt = str(err)[:220]
+                last_err = err_txt
+                print(f"[hf-anime-img] token#{tok_idx} {space_id} failed: {err_txt}", file=sys.stderr)
+                lower = err_txt.lower()
+                if "zerogpu" in lower or "quota" in lower or "exceeded your" in lower:
+                    break
 
-    raise RuntimeError(f"All HF anime image Spaces failed: {last_err}")
+    raise RuntimeError(f"All HF anime image Spaces/tokens failed: {last_err}")
 
 
 if __name__ == "__main__":

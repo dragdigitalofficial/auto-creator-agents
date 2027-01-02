@@ -178,6 +178,36 @@ function tryHfAnimeImage(visualPrompt, outPng) {
   }
 }
 
+function tryAgnesVideo(motionPrompt, outMp4, seedImageName = null) {
+  const hasKey = Boolean(process.env.AGNES_API_KEY || process.env.AGNES_API_KEY_2 || process.env.AGNES_API_KEY_3);
+  if (!hasKey) return null;
+  const workerPath = path.join(REPO_ROOT, 'agents', '03d-agnes-video.py');
+  const pythonBin = findPython();
+  const args = [workerPath, '--prompt', motionPrompt, '--out', outMp4, '--duration', '4'];
+  const repoSlug = process.env.GITHUB_REPOSITORY || 'dragdigitalofficial/auto-creator-agents';
+  if (seedImageName) {
+    args.push('--first-frame-url', `https://raw.githubusercontent.com/${repoSlug}/main/data/seed-assets/anime/${seedImageName}`);
+  }
+  try {
+    const stdout = execFileSync(pythonBin, args, {
+      cwd: REPO_ROOT,
+      env: process.env,
+      timeout: 360000,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const okLine = stdout.split(/\r?\n/).find((l) => l.startsWith('OK:'));
+    if (fs.existsSync(outMp4) && fs.statSync(outMp4).size > 50_000) {
+      return okLine ? okLine.slice(3).trim() : 'agnes-2.5-flash';
+    }
+    return null;
+  } catch (err) {
+    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-4).join(' | ');
+    console.warn(`[agent-3:video] Agnes fallback: ${msg}`);
+    return null;
+  }
+}
+
 function tryHfWanVideo(imagePath, motionPrompt, outMp4, config, lastImagePath = null) {
   const workerPath = path.join(REPO_ROOT, 'agents', '03b-hf-wan-video.py');
   const pythonBin = findPython();
@@ -189,7 +219,7 @@ function tryHfWanVideo(imagePath, motionPrompt, outMp4, config, lastImagePath = 
     '--image', imagePath,
     '--prompt', motionPrompt,
     '--out', outMp4,
-    '--duration', '3.8',
+    '--duration', '3.0',
     '--spaces', spaces,
   ];
   if (lastImagePath && fs.existsSync(lastImagePath)) {
@@ -327,21 +357,22 @@ async function main() {
   fs.mkdirSync(assetsDir, { recursive: true });
 
   const brief = readJson(path.join(runDir, 'brief.json'));
+  const hasAgnesKeys = Boolean(process.env.AGNES_API_KEY || process.env.AGNES_API_KEY_2 || process.env.AGNES_API_KEY_3);
   const hasHfTokens = Boolean(process.env.HF_TOKEN || process.env.HF_TOKEN_2 || process.env.HF_TOKEN_3);
   const hasKaggleKey = Boolean(process.env.KAGGLE_KEY || process.env.KAGGLE_API_TOKEN);
   const hasModalUrl = Boolean(process.env.MODAL_VIDEO_URL);
   const requestedAdapter = args.adapter || config.videoAdapter || 'auto';
   const adapter =
     requestedAdapter === 'auto'
-      ? (brief.mode === 'anime-fight' && (hasModalUrl || hasHfTokens || hasKaggleKey) ? 'hf-wan' : 'local-motion')
+      ? (brief.mode === 'anime-fight' && (hasAgnesKeys || hasModalUrl || hasHfTokens || hasKaggleKey) ? 'hf-wan' : 'local-motion')
       : requestedAdapter;
-  const maxHfClips = Number(process.env.HF_MAX_CLIPS_PER_RUN || config.hfMaxClipsPerRun || 4);
+  const maxHfClips = Number(process.env.HF_MAX_CLIPS_PER_RUN || config.hfMaxClipsPerRun || 6);
   let hfClipsUsed = 0;
   const seedAnimeDir = path.join(DATA_DIR, 'seed-assets', 'anime');
 
-  console.log(`[agent-3:video] Mode=${brief.mode} | Adapter=${adapter} (requested=${requestedAdapter}) | Scenes=${brief.scenes.length} | HF=${hasHfTokens} Modal=${hasModalUrl} Kaggle=${hasKaggleKey}`);
+  console.log(`[agent-3:video] Mode=${brief.mode} | Adapter=${adapter} (requested=${requestedAdapter}) | Scenes=${brief.scenes.length} | Agnes=${hasAgnesKeys} HF=${hasHfTokens} Modal=${hasModalUrl} Kaggle=${hasKaggleKey}`);
 
-  // Pass 1: Acquire all keyframes first so Start->End Frame I2V can reference scene i+1
+  // Pass 1: Acquire all keyframes first
   const prepared = [];
   for (let i = 0; i < brief.scenes.length; i++) {
     const sc = brief.scenes[i];
@@ -349,12 +380,19 @@ async function main() {
     const sceneSvg = path.join(assetsDir, `scene-${i + 1}.svg`);
     let resolvedRel = null;
     let source = 'svg-fallback';
+    const isBespoke = brief.topicKey === 'kairo-vs-renji' || brief.topicKey === 'kaze-vs-ren';
+    const seedName = sc.seedImage || 'scene-1-staredown.png';
+    const seedCandidate = path.join(seedAnimeDir, seedName);
 
     const generated = await tryGeminiImage(sc.visualPrompt, sceneImgPng);
     if (generated) {
       resolvedRel = `assets/scene-${i + 1}.png`;
       source = 'gemini-image';
-    } else if (brief.mode === 'anime-fight' && hasHfTokens && brief.topicKey !== 'kaze-vs-ren') {
+    } else if (brief.mode === 'anime-fight' && isBespoke && fs.existsSync(seedCandidate)) {
+      fs.copyFileSync(seedCandidate, sceneImgPng);
+      resolvedRel = `assets/scene-${i + 1}.png`;
+      source = `seed:${seedName}`;
+    } else if (brief.mode === 'anime-fight' && hasHfTokens) {
       const usedImgSpace = tryHfAnimeImage(sc.visualPrompt, sceneImgPng);
       if (usedImgSpace) {
         resolvedRel = `assets/scene-${i + 1}.png`;
@@ -362,12 +400,13 @@ async function main() {
       }
     }
     if (!resolvedRel && brief.mode === 'anime-fight') {
-      const seedName = sc.seedImage || 'scene-1-staredown.png';
-      const candidate = path.join(seedAnimeDir, seedName);
-      if (fs.existsSync(candidate)) {
-        fs.copyFileSync(candidate, sceneImgPng);
+      const fallbackPath = fs.existsSync(seedCandidate)
+        ? seedCandidate
+        : path.join(seedAnimeDir, 'scene-4-clash.png');
+      if (fs.existsSync(fallbackPath)) {
+        fs.copyFileSync(fallbackPath, sceneImgPng);
         resolvedRel = `assets/scene-${i + 1}.png`;
-        source = `seed:${seedName}`;
+        source = `seed:${path.basename(fallbackPath)}`;
       }
     }
     if (!resolvedRel) {
@@ -395,7 +434,9 @@ async function main() {
     const item = prepared[i];
     const nextItem = prepared[i + 1];
     const lastImagePath =
-      nextItem && nextItem.resolvedRel.endsWith('.png') ? nextItem.absImage : null;
+      item.sc.transitionToNext && nextItem && nextItem.resolvedRel.endsWith('.png')
+        ? nextItem.absImage
+        : null;
 
     const inboxSrc = tryInboxClip(brief.mode, item.index, item.outClip);
     if (inboxSrc) {
@@ -403,6 +444,17 @@ async function main() {
       item.assetType = 'video';
       item.source += `+inbox:${inboxSrc}`;
       continue;
+    }
+
+    if (adapter !== 'local-motion' && hasAgnesKeys && brief.mode === 'anime-fight') {
+      const seedName = item.source.startsWith('seed:') ? item.source.slice(5) : null;
+      const agnesOk = tryAgnesVideo(item.sc.motionPrompt, item.outClip, seedName);
+      if (agnesOk) {
+        item.videoRel = `assets/scene-${item.index}.mp4`;
+        item.assetType = 'video';
+        item.source += `+agnes:${agnesOk}`;
+        continue;
+      }
     }
 
     if (adapter !== 'local-motion' && hasModalUrl && item.resolvedRel.endsWith('.png')) {

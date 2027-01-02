@@ -330,28 +330,31 @@
         const scenes = timings.scenes || [];
         const clashIdx = Math.max(0, scenes.length - 1);
 
-        // Quick camera shake ONLY on cuts into scenes 2, 3, and 4
+        // Quick camera shake on cuts — strongest on Shot 5 (Titan drop) and Shot 6 (Climax)
+        const isSixShot = scenes.length >= 5;
+        const titanIdx = isSixShot ? scenes.length - 2 : -1;
         let shakeAmp = 0;
         for (let i = 1; i < scenes.length; i++) {
           const dt = t - scenes[i].start;
-          const isClash = i === clashIdx;
-          const burstDur = isClash ? 0.55 : 0.24;
-          const peak = isClash ? 26 : 14;
+          const isBig = i === clashIdx || i === titanIdx;
+          const burstDur = isBig ? 0.50 : 0.20;
+          const peak = i === clashIdx ? 28 : (i === titanIdx ? 22 : 12);
           if (dt >= 0 && dt < burstDur) {
-            shakeAmp = Math.max(shakeAmp, peak * Math.exp(-dt * (isClash ? 6.5 : 13)));
+            shakeAmp = Math.max(shakeAmp, peak * Math.exp(-dt * (isBig ? 6.5 : 14)));
           }
         }
         const dx = shakeAmp * Math.sin(t * 98);
         const dy = shakeAmp * Math.cos(t * 116);
         document.getElementById('shake-root').style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
 
-        // Brief 0.08s white anime impact flash on cuts (strongest on climax collision)
+        // Brief 0.08s white anime impact flash on cuts (strongest on attack, titan drop, climax)
         let flashOp = 0;
         for (let i = 1; i < scenes.length; i++) {
           const dt = t - scenes[i].start;
-          if (dt >= 0 && dt < 0.08) {
-            const strength = i === clashIdx ? 0.92 : 0.58;
-            flashOp = Math.max(flashOp, strength * (1 - dt / 0.08));
+          if (dt >= 0 && dt < 0.085) {
+            const isBig = i === clashIdx || i === titanIdx;
+            const strength = i === clashIdx ? 0.94 : (i === titanIdx ? 0.85 : (i === 1 ? 0.65 : 0.42));
+            flashOp = Math.max(flashOp, strength * (1 - dt / 0.085));
           }
         }
         document.getElementById('impact-flash').style.opacity = flashOp.toFixed(4);
@@ -372,14 +375,20 @@
           }
         });
 
-        // Radial speed lines — brief 0.45s burst ONLY on scene 4 climax collision
+        // Radial speed lines — brief burst on Titan beat-drop & Climax collision
         const speedEl = document.getElementById('speed-lines');
+        const titanStart = titanIdx >= 0 ? (scenes[titanIdx]?.start ?? 999) : 999;
         const clashStart = scenes[clashIdx]?.start ?? 999;
+        const titanDt = t - titanStart;
         const clashDt = t - clashStart;
         if (clashDt >= 0 && clashDt < 0.45) {
-          const burst = (1 - clashDt / 0.45) * 0.62;
+          const burst = (1 - clashDt / 0.45) * 0.65;
           speedEl.style.opacity = burst.toFixed(3);
           speedEl.style.transform = `rotate(${(clashDt * 90).toFixed(1)}deg)`;
+        } else if (titanDt >= 0 && titanDt < 0.36) {
+          const burst = (1 - titanDt / 0.36) * 0.48;
+          speedEl.style.opacity = burst.toFixed(3);
+          speedEl.style.transform = `rotate(${(-titanDt * 75).toFixed(1)}deg)`;
         } else {
           speedEl.style.opacity = '0';
         }

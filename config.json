@@ -14,7 +14,7 @@
     "prithivMLmods/Wan2.2-Fast",
     "prashant-AI-ML/Wan-2.2-pro-Superb"
   ],
-  "hfMaxClipsPerRun": 4,
+  "hfMaxClipsPerRun": 6,
   "fps": 30,
   "width": 1080,
   "height": 1920,
@@ -54,7 +54,7 @@
   "voices": {
     "anime-fight": {
       "voice": "en-US-ChristopherNeural",
-      "rate": "+12%"
+      "rate": "+15%"
     },
     "ai-tools": {
       "voice": "en-US-AndrewMultilingualNeural",

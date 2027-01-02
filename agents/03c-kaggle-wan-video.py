@@ -50,12 +50,24 @@ os.environ["HF_HOME"] = "/tmp/hf_cache"
 os.environ["HUGGINGFACE_HUB_CACHE"] = "/tmp/hf_cache"
 
 try:
-    print("[kaggle-wan22] Installing dependencies...", flush=True)
-    subprocess.check_call([
-        sys.executable, "-m", "pip", "install", "-q", "-U",
-        "diffusers>=0.35.0", "transformers>=4.49.0", "accelerate",
-        "imageio[ffmpeg]", "ftfy", "sentencepiece", "pillow",
-    ])
+    print("[kaggle-wan22] Checking preinstalled packages...", flush=True)
+    missing = []
+    for mod, pkg in (
+        ("diffusers", "diffusers>=0.35.0"),
+        ("transformers", "transformers"),
+        ("accelerate", "accelerate"),
+        ("imageio_ffmpeg", "imageio[ffmpeg]"),
+        ("ftfy", "ftfy"),
+        ("sentencepiece", "sentencepiece"),
+        ("PIL", "pillow"),
+    ):
+        try:
+            __import__(mod)
+        except Exception:
+            missing.append(pkg)
+    if missing:
+        print(f"[kaggle-wan22] Installing missing: {{missing}}", flush=True)
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--no-input", *missing])
 
     import torch
     from PIL import Image

@@ -340,8 +340,11 @@ def generate_sfx(duration: float, scenes: list[dict], mode: str, out_path: str) 
 
     if mode == "anime-fight":
         clash_idx = len(scenes) - 1
+        titan_idx = len(scenes) - 2 if len(scenes) >= 5 else -1
         for idx, sc in enumerate(scenes[1:], start=1):
             if idx == clash_idx:
+                add_anime_clash(left, right, sc["start"], rng)
+            elif idx == titan_idx:
                 add_anime_clash(left, right, sc["start"], rng)
             else:
                 add_whoosh_pop(left, right, sc["start"], rng, heavy=True)
