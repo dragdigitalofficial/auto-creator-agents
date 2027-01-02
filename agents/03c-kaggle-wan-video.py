@@ -136,7 +136,7 @@ def run_cli(args: list[str], env: dict, timeout: int = 120) -> str:
     )
     combined = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
     if proc.returncode != 0:
-        raise RuntimeError(f"kaggle {' '.join(args[:2])} failed (rc={proc.returncode}): {combined[:360]}")
+        raise RuntimeError(f"kaggle {' '.join(args[:2])} failed (rc={proc.returncode}): {combined[:600]}")
     return combined
 
 
@@ -173,7 +173,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="kaggle-wan22-") as tmp_dir:
         meta = {
             "id": kernel_ref,
-            "title": "AutoCreator Wan 2.2 GPU Worker",
+            "title": KERNEL_SLUG,
             "code_file": "wan22_job.py",
             "language": "python",
             "kernel_type": "script",

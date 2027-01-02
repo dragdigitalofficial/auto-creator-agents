@@ -1,6 +1,6 @@
 {
   "id": "dragdigital/auto-creator-wan22-backup",
-  "title": "AutoCreator Wan 2.2 Free GPU Batch Worker",
+  "title": "auto-creator-wan22-backup",
   "code_file": "wan22-batch.py",
   "language": "python",
   "kernel_type": "script",
