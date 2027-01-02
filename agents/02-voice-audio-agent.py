@@ -339,13 +339,12 @@ def generate_sfx(duration: float, scenes: list[dict], mode: str, out_path: str) 
     rng = random.Random(108)
 
     if mode == "anime-fight":
+        clash_idx = len(scenes) - 1
         for idx, sc in enumerate(scenes[1:], start=1):
-            if idx == 3:
+            if idx == clash_idx:
                 add_anime_clash(left, right, sc["start"], rng)
             else:
                 add_whoosh_pop(left, right, sc["start"], rng, heavy=True)
-        # Subtle chime on final DM CTA
-        add_chime(left, right, min(duration - 0.4, scenes[-1]["start"] + 1.2))
     else:
         for sc in scenes[1:]:
             add_whoosh_pop(left, right, sc["start"], rng, heavy=False)

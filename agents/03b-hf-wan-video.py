@@ -82,6 +82,27 @@ def run_space(space_id: str, image_path: str, prompt: str, duration: float, hf_t
             video_component=True,
             api_name="/generate_video",
         )
+    elif "Wan_2.2_I2V_14B" in space_id:
+        res = client.predict(
+            input_image=handle_file(image_path),
+            last_image=None,
+            prompt=prompt,
+            steps=4,
+            negative_prompt=neg,
+            duration_seconds=float(duration),
+            guidance_scale=1,
+            guidance_scale_2=1,
+            seed=42,
+            randomize_seed=True,
+            quality=5,
+            scheduler="UniPCMultistep",
+            flow_shift=3.0,
+            frame_multiplier=16,
+            safe_mode=False,
+            speed_preset="Built-in Lightning · 4 steps (fastest)",
+            video_component=True,
+            api_name="/generate_video",
+        )
     elif "Wan2.2-Fast" in space_id:
         mime = mimetypes.guess_type(image_path)[0] or "image/png"
         with open(image_path, "rb") as f:
@@ -118,10 +139,10 @@ def main() -> None:
     parser.add_argument("--image", required=True)
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--duration", type=float, default=3.5)
+    parser.add_argument("--duration", type=float, default=3.8)
     parser.add_argument(
         "--spaces",
-        default="Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,prithivMLmods/Wan2.2-Fast",
+        default="prithivMLmods/Wan2.2-Fast,Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora",
     )
     args = parser.parse_args()
 

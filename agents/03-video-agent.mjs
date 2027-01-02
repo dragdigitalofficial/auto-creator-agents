@@ -150,12 +150,40 @@ async function tryGeminiVeoVideo(imagePath, motionPrompt, outMp4) {
   }
 }
 
+function tryHfAnimeImage(visualPrompt, outPng) {
+  if (!process.env.HF_TOKEN) return null;
+  const workerPath = path.join(REPO_ROOT, 'agents', '03a-hf-anime-image.py');
+  const pythonBin = findPython();
+  try {
+    const stdout = execFileSync(
+      pythonBin,
+      [workerPath, '--prompt', visualPrompt, '--out', outPng],
+      {
+        cwd: REPO_ROOT,
+        env: process.env,
+        timeout: 150000,
+        encoding: 'utf-8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    );
+    const okLine = stdout.split(/\r?\n/).find((l) => l.startsWith('OK:'));
+    if (fs.existsSync(outPng) && fs.statSync(outPng).size > 30_000) {
+      return okLine ? okLine.slice(3).trim() : 'hf-anime-img';
+    }
+    return null;
+  } catch (err) {
+    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-2).join(' | ');
+    console.warn(`[agent-3:video] hf-anime-img fallback: ${msg}`);
+    return null;
+  }
+}
+
 function tryHfWanVideo(imagePath, motionPrompt, outMp4, config) {
   const workerPath = path.join(REPO_ROOT, 'agents', '03b-hf-wan-video.py');
   const pythonBin = findPython();
   const spaces = Array.isArray(config.hfWanSpaces) && config.hfWanSpaces.length > 0
     ? config.hfWanSpaces.join(',')
-    : 'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,prithivMLmods/Wan2.2-Fast';
+    : 'prithivMLmods/Wan2.2-Fast,Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora';
   try {
     const stdout = execFileSync(
       pythonBin,
@@ -164,7 +192,7 @@ function tryHfWanVideo(imagePath, motionPrompt, outMp4, config) {
         '--image', imagePath,
         '--prompt', motionPrompt,
         '--out', outMp4,
-        '--duration', '3.5',
+        '--duration', '3.8',
         '--spaces', spaces,
       ],
       {
@@ -217,7 +245,7 @@ async function main() {
     requestedAdapter === 'auto'
       ? (process.env.HF_TOKEN && brief.mode === 'anime-fight' ? 'hf-wan' : 'local-motion')
       : requestedAdapter;
-  const maxHfClips = Number(process.env.HF_MAX_CLIPS_PER_RUN || config.hfMaxClipsPerRun || 3);
+  const maxHfClips = Number(process.env.HF_MAX_CLIPS_PER_RUN || config.hfMaxClipsPerRun || 4);
   let hfClipsUsed = 0;
   const seedAnimeDir = path.join(DATA_DIR, 'seed-assets', 'anime');
 
@@ -237,7 +265,14 @@ async function main() {
     if (generated) {
       resolvedRel = `assets/scene-${i + 1}.png`;
       source = 'gemini-image';
-    } else if (brief.mode === 'anime-fight') {
+    } else if (brief.mode === 'anime-fight' && process.env.HF_TOKEN && brief.topicKey !== 'kaze-vs-ren') {
+      const usedImgSpace = tryHfAnimeImage(sc.visualPrompt, sceneImgPng);
+      if (usedImgSpace) {
+        resolvedRel = `assets/scene-${i + 1}.png`;
+        source = `hf-img:${usedImgSpace}`;
+      }
+    }
+    if (!resolvedRel && brief.mode === 'anime-fight') {
       const seedName = sc.seedImage || 'scene-1-staredown.png';
       const candidate = path.join(seedAnimeDir, seedName);
       if (fs.existsSync(candidate)) {
@@ -265,7 +300,7 @@ async function main() {
       videoRel = `assets/scene-${i + 1}.mp4`;
       assetType = 'video';
       source += `+inbox:${inboxSrc}`;
-    } else if (adapter === 'hf-wan' && resolvedRel.endsWith('.png') && hfClipsUsed < maxHfClips && sc.id !== 'cta') {
+    } else if (adapter === 'hf-wan' && resolvedRel.endsWith('.png') && hfClipsUsed < maxHfClips) {
       const usedSpace = tryHfWanVideo(absImage, sc.motionPrompt, outClip, config);
       if (usedSpace) {
         hfClipsUsed += 1;

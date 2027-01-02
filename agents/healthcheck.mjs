@@ -72,6 +72,7 @@ let pyBin = null;
 check('Python runtime & py_compile', () => {
   pyBin = findPython();
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '02-voice-audio-agent.py')], { stdio: 'pipe' });
+  execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '03a-hf-anime-image.py')], { stdio: 'pipe' });
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '03b-hf-wan-video.py')], { stdio: 'pipe' });
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'kaggle', 'wan22-batch.py')], { stdio: 'pipe' });
   return pyBin;

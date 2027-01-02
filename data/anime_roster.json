@@ -1,71 +1,71 @@
 {
-  "styleLock": "2D cel-shaded dark modern anime, MAPPA and ufotable cinematic lighting, sharp ink outlines, dynamic speed lines, atmospheric haze, ultra-crisp 9:16 framing, zero text, zero logos, zero watermarks",
+  "styleLock": "2D cel-shaded dark modern shonen anime sakuga animation, MAPPA and ufotable cinematic lighting, sharp black ink outlines, explosive dynamic sparks, atmospheric moonlit night debris, ultra-crisp 9:16 full-bleed cinema frame, zero text, zero logos, zero watermarks, zero split screen, zero UI",
   "fighters": [
     {
-      "id": "kurogane",
-      "name": "KUROGANE",
-      "title": "Shadow Ronin",
-      "weapon": "Eclipse Katana",
-      "ability": "Void Sever",
-      "accent": "#a855f7",
-      "secondary": "#1e1b4b",
-      "visual": "hooded dark-cloaked shadow ronin wearing scarred obsidian shoulder armor, sharp glowing violet eyes, wielding a curved katana wreathed in black-violet shadow flames",
-      "seedImage": "scene-2-ronin.png"
-    },
-    {
-      "id": "volt-09",
-      "name": "VOLT-09",
-      "title": "Cyber Monk",
-      "weapon": "Arc Gauntlets",
-      "ability": "Zero-Latency Surge",
-      "accent": "#22d3ee",
-      "secondary": "#facc15",
-      "visual": "futuristic cyber-monk in sleek white-and-cyan armored tech robes, glowing electric blue eyes, floating with twin cyan-gold holographic gauntlets crackling with lightning spheres",
-      "seedImage": "scene-3-monk.png"
-    },
-    {
-      "id": "vespera",
-      "name": "VESPERA",
-      "title": "Crimson Alchemist",
-      "weapon": "Hex Chains",
-      "ability": "Blood Sigil Cataclysm",
+      "id": "kaze",
+      "name": "KAZE",
+      "title": "Crimson Blade",
+      "weapon": "Obsidian Greatsword",
+      "ability": "Void Cleave",
       "accent": "#f43f5e",
-      "secondary": "#fb923c",
-      "visual": "long-coated crimson alchemist mage with glowing amber geometric magic circles orbiting her hands and hovering red-hot spectral chains",
-      "seedImage": "scene-2-ronin.png"
+      "secondary": "#18181b",
+      "visual": "teenage shonen anime swordsman with spiky ash-silver hair, fierce glowing crimson-gold eyes, tattered black long combat coat billowing in the wind, wielding a colossal jagged obsidian-and-crimson energy greatsword",
+      "seedImage": "scene-2-slash.png"
     },
     {
-      "id": "aegis-k",
-      "name": "AEGIS-K",
-      "title": "Gravity Knight",
-      "weapon": "Singularity Halberd",
-      "ability": "Event Horizon Slam",
+      "id": "ren",
+      "name": "REN",
+      "title": "Cursed Flame",
+      "weapon": "Azure Fists",
+      "ability": "Dragon Flash",
+      "accent": "#22d3ee",
+      "secondary": "#1e3a8a",
+      "visual": "teenage shonen anime brawler with spiky jet-black hair with crimson tips, fierce glowing electric-cyan eyes, torn dark-navy high-collar martial arts jacket, bare fists engulfed in roaring electric-cyan cursed flames",
+      "seedImage": "scene-3-counter.png"
+    },
+    {
+      "id": "sora",
+      "name": "SORA",
+      "title": "Hollow Reaper",
+      "weapon": "Crescent Katana",
+      "ability": "Eclipse Fang",
       "accent": "#60a5fa",
-      "secondary": "#34d399",
-      "visual": "towering sleek gunmetal gravity knight with a fractured sapphire visor, floating armor plates suspended in blue magnetic rings, wielding an energy halberd",
-      "seedImage": "scene-3-monk.png"
+      "secondary": "#0f172a",
+      "visual": "sharp-featured shonen anime swordsman with raven-black hair, piercing ice-blue eyes, white-and-black haori coat flapping dynamically, wielding a blazing electric-blue katana",
+      "seedImage": "scene-2-slash.png"
     },
     {
-      "id": "ryuji",
-      "name": "RYUJI",
-      "title": "Frost Exorcist",
-      "weapon": "Glacier Talismans",
-      "ability": "Absolute Silence",
-      "accent": "#38bdf8",
-      "secondary": "#e2e8f0",
-      "visual": "sharp-featured frost exorcist in midnight-navy haori with floating crystalline ice talismans swirling like razor blades around him",
-      "seedImage": "scene-2-ronin.png"
+      "id": "daiki",
+      "name": "DAIKI",
+      "title": "Thunder Striker",
+      "weapon": "Storm Fists",
+      "ability": "Sky Breaker",
+      "accent": "#facc15",
+      "secondary": "#1e1b4b",
+      "visual": "energetic shonen anime fighter with wild spiky golden hair, dark sleeveless combat vest, fists and body crackling with blinding yellow-white lightning aura",
+      "seedImage": "scene-3-counter.png"
     },
     {
-      "id": "nyx",
-      "name": "NYX",
-      "title": "Void Assassin",
-      "weapon": "Twin Phase Daggers",
-      "ability": "Blink Fracture",
-      "accent": "#c084fc",
-      "secondary": "#2dd4bf",
-      "visual": "agile masked void assassin in sleek charcoal tactical silhouette trailing teal-and-violet afterimages with twin translucent plasma daggers",
-      "seedImage": "scene-3-monk.png"
+      "id": "akane",
+      "name": "AKANE",
+      "title": "Blood Scythe",
+      "weapon": "Scarlet Reaver",
+      "ability": "Crimson Bloom",
+      "accent": "#ef4444",
+      "secondary": "#3b0764",
+      "visual": "fierce shonen anime heroine with flowing scarlet hair, sharp amber eyes, sleek dark combat uniform, wielding a colossal glowing crimson energy scythe",
+      "seedImage": "scene-2-slash.png"
+    },
+    {
+      "id": "zero",
+      "name": "ZERO",
+      "title": "Void Sorcerer",
+      "weapon": "Gravity Spheres",
+      "ability": "Infinite Collapse",
+      "accent": "#a855f7",
+      "secondary": "#0284c7",
+      "visual": "calm lethal shonen anime sorcerer with messy snow-white hair, glowing sky-blue anime eyes, dark tailored high-collar coat, surrounded by hovering violet-blue gravity energy spheres",
+      "seedImage": "scene-3-counter.png"
     }
   ]
 }

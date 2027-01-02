@@ -9,7 +9,7 @@ on:
       mode:
         description: 'Content mode (auto, anime-fight, ai-tools)'
         required: false
-        default: 'auto'
+        default: 'anime-fight'
         type: choice
         options:
           - auto
@@ -94,7 +94,7 @@ jobs:
           DISPATCH_DRY_RUN: ${{ inputs.dry_run }}
           SECRET_DRY_RUN: ${{ secrets.DRY_RUN }}
         run: |
-          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          MODE="${{ github.event.inputs.mode || 'anime-fight' }}"
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             DRY="${DISPATCH_DRY_RUN:-false}"
           else

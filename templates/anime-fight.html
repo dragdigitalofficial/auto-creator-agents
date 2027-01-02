@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-  <title>Original AI Anime Fight Duel</title>
+  <title>Anime Fight Duel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -20,8 +20,8 @@
       width: 1080px;
       height: 1920px;
       overflow: hidden;
-      background: #06060b;
-      color: #f8fafc;
+      background: #000000;
+      color: #ffffff;
       font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
     }
 
@@ -32,16 +32,13 @@
     body.transparent-overlay .bg-layer {
       display: none !important;
     }
-    body.transparent-overlay .scrim {
-      opacity: 0.55;
-    }
 
     #shake-root {
       position: relative;
       width: 1080px;
       height: 1920px;
       overflow: hidden;
-      background: #06060b;
+      background: #000000;
       transform-origin: center center;
       will-change: transform;
     }
@@ -54,60 +51,35 @@
 
     .bg-img {
       position: absolute;
-      inset: -6%;
-      width: 112%;
-      height: 112%;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
       object-fit: cover;
       opacity: 0;
       transform-origin: center center;
-      filter: contrast(1.1) saturate(1.15);
+      filter: contrast(1.06) saturate(1.1);
     }
 
-    /* Cinematic dark vignette so anime art shines while text stays razor crisp */
-    .scrim {
+    /* Subtle bottom-only fade so cinema subtitles stay crisp without dimming characters */
+    .subtitle-scrim {
       position: absolute;
       inset: 0;
       z-index: 3;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(6, 6, 12, 0.14) 0%, rgba(4, 4, 10, 0.72) 82%),
-        linear-gradient(180deg, rgba(4, 4, 10, 0.88) 0%, rgba(4, 4, 10, 0.25) 26%, rgba(4, 4, 10, 0.22) 64%, rgba(4, 4, 10, 0.94) 100%);
-    }
-
-    /* Dynamic energy aura overlay */
-    .aura-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
       pointer-events: none;
-      mix-blend-mode: screen;
-      opacity: 0.45;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.55) 100%);
     }
 
-    /* SVG speed lines overlay */
+    /* Radial sakuga speed lines — climax burst only */
     #speed-lines {
       position: absolute;
       inset: 0;
       z-index: 6;
       pointer-events: none;
       opacity: 0;
+      transform-origin: 540px 960px;
     }
 
-    /* Energy slash beam during climax */
-    #slash-beam {
-      position: absolute;
-      left: -20%;
-      top: 46%;
-      width: 140%;
-      height: 18px;
-      z-index: 8;
-      transform: rotate(-22deg);
-      background: linear-gradient(90deg, transparent 0%, #a855f7 25%, #ffffff 50%, #22d3ee 75%, transparent 100%);
-      box-shadow: 0 0 42px 18px rgba(168, 85, 247, 0.55), 0 0 80px 30px rgba(34, 211, 238, 0.4);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* 1-frame high-contrast anime impact flash */
+    /* 1-frame white anime impact flash on cuts */
     #impact-flash {
       position: absolute;
       inset: 0;
@@ -117,286 +89,74 @@
       pointer-events: none;
     }
 
-    /* Top HUD inside safe zone */
-    .top-hud {
+    /* Brief opening title (0.0s - 1.85s only, no cards, no pills) */
+    #opening-title {
       position: absolute;
-      top: 162px;
-      left: 72px;
-      right: 96px;
+      top: 260px;
+      left: 48px;
+      right: 48px;
       z-index: 25;
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .hud-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: rgba(241, 245, 249, 0.9);
-    }
-
-    .hud-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(15, 10, 28, 0.78);
-      border: 1px solid rgba(168, 85, 247, 0.45);
-    }
-
-    .hud-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: #f43f5e;
-      box-shadow: 0 0 12px #f43f5e;
-    }
-
-    /* Dual power meter */
-    .vs-meter {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .meter-track {
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-    }
-
-    .meter-fill-a {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #7e22ce, #c084fc);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.7);
-      transform-origin: right center;
-    }
-
-    .meter-fill-b {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #22d3ee, #facc15);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
-      transform-origin: left center;
-    }
-
-    .meter-vs {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 24px;
-      letter-spacing: 0.08em;
-      color: #fde047;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-
-    /* Stage overlays (clear of bottom 430px IG/YT/FB UI) */
-    .stage {
-      position: absolute;
-      top: 255px;
-      left: 72px;
-      right: 96px;
-      height: 985px;
-      z-index: 20;
-    }
-
-    .scene-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      opacity: 0;
+      align-items: baseline;
+      justify-content: center;
+      gap: 24px;
+      text-align: center;
       pointer-events: none;
+      opacity: 0;
+      transform-origin: center center;
     }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      align-self: flex-start;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(8, 10, 22, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      backdrop-filter: blur(12px);
-    }
-
-    .display-title {
+    .title-name {
       font-family: 'Anton', Impact, 'Arial Black', sans-serif;
-      font-size: 108px;
-      line-height: 0.98;
-      letter-spacing: 0.02em;
+      font-size: 112px;
+      line-height: 1;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
       color: #ffffff;
-      text-shadow:
-        0 8px 0 rgba(0, 0, 0, 0.65),
-        0 18px 42px rgba(0, 0, 0, 0.85);
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.85));
     }
 
-    .sub-tag {
-      font-size: 32px;
-      font-weight: 700;
-      color: #e2e8f0;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
-    }
-
-    /* Scene 1: Staredown */
-    .sc-staredown {
-      justify-content: flex-start;
-      padding-top: 30px;
-      gap: 20px;
-    }
-
-    .vs-banner {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .vs-chip {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 56px;
+    .title-vs {
+      font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+      font-size: 74px;
+      line-height: 1;
+      letter-spacing: 0.05em;
       color: #fde047;
-      letter-spacing: 0.06em;
-      text-shadow: 0 4px 20px rgba(250, 204, 21, 0.55);
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 6px 20px rgba(250, 204, 21, 0.65));
     }
 
-    /* Scene 2 & 3: Fighter cards */
-    .sc-fighter {
-      justify-content: flex-end;
-      padding-bottom: 36px;
-      gap: 18px;
-    }
-
-    .fighter-card {
-      padding: 28px 32px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, rgba(10, 12, 24, 0.88), rgba(6, 6, 14, 0.94));
-      border: 2px solid rgba(168, 85, 247, 0.55);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(14px);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .fighter-ability {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #facc15;
-    }
-
-    /* Scene 4: Climax Clash */
-    .sc-clash {
-      justify-content: center;
-      align-items: center;
+    /* Final cliffhanger text (last 1.8s only, no cards, no boxes) */
+    #closing-title {
+      position: absolute;
+      top: 320px;
+      left: 48px;
+      right: 48px;
+      z-index: 26;
       text-align: center;
-      gap: 24px;
+      font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+      font-size: 124px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+      -webkit-text-stroke: 5px #000000;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.9));
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: center center;
     }
 
-    .clash-pill {
-      align-self: center;
-      border-color: rgba(244, 63, 94, 0.7);
-      color: #fda4af;
-      background: rgba(24, 6, 14, 0.88);
-    }
-
-    .clash-sub {
-      padding: 16px 28px;
-      border-radius: 18px;
-      background: rgba(6, 8, 18, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 26px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    /* Scene 5: Cliffhanger CTA */
-    .sc-cta {
-      justify-content: center;
-      gap: 24px;
-    }
-
-    .poll-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-
-    .poll-card {
-      padding: 26px 24px;
-      border-radius: 24px;
-      background: rgba(10, 12, 24, 0.9);
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      backdrop-filter: blur(14px);
-    }
-
-    .poll-name {
-      font-family: 'Anton', Impact, sans-serif;
-      font-size: 46px;
-      letter-spacing: 0.03em;
-    }
-
-    .poll-role {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 19px;
-      color: #cbd5e1;
-    }
-
-    .cta-box {
-      padding: 26px 30px;
-      border-radius: 26px;
-      background: rgba(10, 14, 26, 0.92);
-      border: 2px solid rgba(163, 230, 53, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .cta-box-text {
-      font-size: 28px;
-      font-weight: 800;
-      color: #f8fafc;
-      line-height: 1.25;
-    }
-
-    .cta-kw {
-      padding: 12px 24px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #22d3ee, #a3e635);
-      color: #050811;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-
-    /* Dynamic Captions (single active word strictly enforced) */
+    /* Pure anime cinema subtitles — NO background box */
     .caption-zone {
       position: absolute;
-      top: 1290px;
-      left: 72px;
-      right: 96px;
+      top: 1360px;
+      left: 60px;
+      right: 60px;
       height: 180px;
       z-index: 35;
       display: flex;
@@ -405,131 +165,64 @@
       pointer-events: none;
     }
 
-    .caption-box {
+    .caption-line {
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 10px 14px;
-      padding: 18px 28px;
-      border-radius: 24px;
-      background: rgba(5, 6, 14, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(12px);
-      max-width: 890px;
+      gap: 6px 18px;
+      max-width: 920px;
+      text-align: center;
       opacity: 0;
     }
 
     .cap-word {
       display: inline-block;
-      font-size: 52px;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #f8fafc;
-      padding: 4px 12px;
-      border-radius: 14px;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+      font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+      font-size: 58px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+      text-transform: uppercase;
+      color: #ffffff;
+      -webkit-text-stroke: 4px #000000;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.92));
       transform-origin: center center;
     }
 
     .cap-word.active {
-      background: linear-gradient(135deg, #facc15 0%, #f43f5e 100%);
-      color: #09060f;
-      text-shadow: none;
-      box-shadow: 0 6px 24px rgba(244, 63, 94, 0.55);
+      color: #fde047;
+      -webkit-text-stroke: 4.5px #000000;
+      filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.65)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.95));
     }
 
     .cap-word.spoken {
-      color: #cbd5e1;
+      color: rgba(255, 255, 255, 0.9);
     }
   </style>
 </head>
 <body>
   <div id="shake-root">
     <div class="bg-layer" id="bg-layer"></div>
-    <div class="scrim"></div>
-    <div class="aura-overlay" id="aura-overlay"></div>
+    <div class="subtitle-scrim"></div>
 
-    <!-- Anime Speed Lines SVG -->
+    <!-- Radial Anime Speed Lines (climax burst only) -->
     <svg id="speed-lines" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div id="slash-beam"></div>
 
-    <!-- Top HUD -->
-    <div class="top-hud">
-      <div class="hud-row">
-        <span class="hud-badge"><span class="hud-dot"></span><span id="hud-handle">@YOURHANDLE</span></span>
-        <span id="hud-clock">00:00 / 00:00</span>
-      </div>
-      <div class="vs-meter">
-        <div class="meter-track"><div id="meter-a" class="meter-fill-a"></div></div>
-        <span class="meter-vs">VS</span>
-        <div class="meter-track"><div id="meter-b" class="meter-fill-b"></div></div>
-      </div>
+    <!-- Brief Opening Title (0.0s - 1.85s) -->
+    <div id="opening-title">
+      <span id="title-a" class="title-name">KAZE</span>
+      <span class="title-vs">VS</span>
+      <span id="title-b" class="title-name">REN</span>
     </div>
 
-    <!-- Main Stage -->
-    <div class="stage">
-      <!-- Scene 1: Stare-Down -->
-      <section id="sc-0" class="scene-overlay sc-staredown">
-        <div id="s0-badge" class="pill" style="border-color: rgba(250,204,21,0.55); color: #fde047; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">⚡ ORIGINAL ANIME DUEL</div>
-        <div class="vs-banner">
-          <div id="s0-name-a" class="display-title">KUROGANE</div>
-          <div class="vs-chip">VS</div>
-          <div id="s0-name-b" class="display-title">VOLT-09</div>
-        </div>
-        <div id="s0-sub" class="sub-tag">Shadow Ronin meets Cyber Monk</div>
-      </section>
+    <!-- Final Cliffhanger (last 1.8s) -->
+    <div id="closing-title">WHO WINS?</div>
 
-      <!-- Scene 2: Fighter A -->
-      <section id="sc-1" class="scene-overlay sc-fighter">
-        <div id="s1-card" class="fighter-card">
-          <div id="s1-badge" class="pill">CHALLENGER 01</div>
-          <div id="s1-name" class="display-title" style="font-size: 92px;">KUROGANE</div>
-          <div id="s1-ability" class="fighter-ability">⚔ Eclipse Katana • Void Sever</div>
-        </div>
-      </section>
-
-      <!-- Scene 3: Fighter B -->
-      <section id="sc-2" class="scene-overlay sc-fighter">
-        <div id="s2-card" class="fighter-card" style="border-color: rgba(34,211,238,0.6);">
-          <div id="s2-badge" class="pill" style="border-color: rgba(34,211,238,0.55); color: #67e8f9;">CHALLENGER 02</div>
-          <div id="s2-name" class="display-title" style="font-size: 92px;">VOLT-09</div>
-          <div id="s2-ability" class="fighter-ability" style="color: #67e8f9;">⚡ Arc Gauntlets • Zero-Latency Surge</div>
-        </div>
-      </section>
-
-      <!-- Scene 4: Climax Clash -->
-      <section id="sc-3" class="scene-overlay sc-clash">
-        <div class="pill clash-pill">💥 FINAL IMPACT</div>
-        <div id="s3-title" class="display-title" style="font-size: 118px;">ULTIMATE<br />CLASH</div>
-        <div id="s3-sub" class="clash-sub">Void Sever × Zero-Latency Surge</div>
-      </section>
-
-      <!-- Scene 5: CTA -->
-      <section id="sc-4" class="scene-overlay sc-cta">
-        <div class="pill" style="border-color: rgba(163,230,53,0.55); color: #bef264;">PART 2 VOTING OPEN</div>
-        <div class="display-title" style="font-size: 96px;">WHO WINS?</div>
-        <div class="poll-grid">
-          <div id="poll-a" class="poll-card">
-            <div id="poll-name-a" class="poll-name">KUROGANE</div>
-            <div id="poll-role-a" class="poll-role">Shadow Ronin</div>
-          </div>
-          <div id="poll-b" class="poll-card">
-            <div id="poll-name-b" class="poll-name">VOLT-09</div>
-            <div id="poll-role-b" class="poll-role">Cyber Monk</div>
-          </div>
-        </div>
-        <div class="cta-box">
-          <div class="cta-box-text">Want the exact AI workflow &amp; prompts?<br /><span style="font-size: 22px; color: #94a3b8;">Comment below for instant DM</span></div>
-          <div id="cta-kw" class="cta-kw">ANIME</div>
-        </div>
-      </section>
-    </div>
-
-    <!-- Word-Synced Captions -->
+    <!-- Clean Cinema Anime Subtitles (no box) -->
     <div class="caption-zone">
-      <div id="caption-box" class="caption-box"></div>
+      <div id="caption-line" class="caption-line"></div>
     </div>
 
     <!-- 1-frame Impact Flash -->
@@ -550,26 +243,21 @@
       };
       const prog = (t, start, dur) => clamp((t - start) / Math.max(0.001, dur));
 
-      function formatClock(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-      }
-
       function buildSpeedLines() {
         const svg = document.getElementById('speed-lines');
         const cx = 540;
-        const cy = 920;
+        const cy = 960;
         let parts = '';
-        for (let i = 0; i < 42; i++) {
-          const angle = (i / 42) * Math.PI * 2;
-          const r1 = 260 + (i % 4) * 55;
-          const r2 = 1220;
+        for (let i = 0; i < 48; i++) {
+          const angle = (i / 48) * Math.PI * 2;
+          const r1 = 300 + (i % 4) * 55;
+          const r2 = 1280;
           const x1 = (cx + Math.cos(angle) * r1).toFixed(1);
           const y1 = (cy + Math.sin(angle) * r1).toFixed(1);
           const x2 = (cx + Math.cos(angle) * r2).toFixed(1);
           const y2 = (cy + Math.sin(angle) * r2).toFixed(1);
-          const w = (i % 3 === 0 ? 4.5 : 2.0).toFixed(1);
-          parts += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,0.42)" stroke-width="${w}"/>`;
+          const w = (i % 3 === 0 ? 5.0 : 2.2).toFixed(1);
+          parts += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,0.68)" stroke-width="${w}"/>`;
         }
         svg.innerHTML = parts;
       }
@@ -598,16 +286,22 @@
 
       window.initReel = function (payload) {
         PAYLOAD = payload;
-        const { brief, timings, visuals, config, transparentOverlay } = payload;
+        const { brief, timings, visuals, transparentOverlay } = payload;
         document.body.classList.toggle('transparent-overlay', Boolean(transparentOverlay));
         PHRASES = buildPhrases(timings.words || []);
         buildSpeedLines();
 
         const fa = brief.fighters.a;
         const fb = brief.fighters.b;
-        document.getElementById('hud-handle').textContent = `${(config.creatorHandle || '@YOURHANDLE').toUpperCase()} • EP`;
 
-        // Inject background images
+        const titleA = document.getElementById('title-a');
+        const titleB = document.getElementById('title-b');
+        titleA.textContent = fa.name;
+        titleA.style.filter = `drop-shadow(0 0 22px ${fa.accent}99) drop-shadow(0 8px 18px rgba(0,0,0,0.9))`;
+        titleB.textContent = fb.name;
+        titleB.style.filter = `drop-shadow(0 0 22px ${fb.accent}99) drop-shadow(0 8px 18px rgba(0,0,0,0.9))`;
+
+        // Fallback full-bleed background images (hidden in transparentOverlay video mode)
         const bgLayer = document.getElementById('bg-layer');
         bgLayer.innerHTML = '';
         (visuals.scenes || []).forEach((sc, idx) => {
@@ -619,147 +313,94 @@
           bgLayer.appendChild(img);
         });
 
-        // Populate dynamic fighter text & colors
-        const s0Badge = document.getElementById('s0-badge');
-        if (s0Badge) s0Badge.textContent = `⚡ ${brief.trendTag || 'ORIGINAL ANIME DUEL'}`;
-        document.getElementById('s0-name-a').textContent = fa.name;
-        document.getElementById('s0-name-a').style.color = fa.accent;
-        document.getElementById('s0-name-b').textContent = fb.name;
-        document.getElementById('s0-name-b').style.color = fb.accent;
-        document.getElementById('s0-sub').textContent = `${fa.title} meets ${fb.title}`;
-
-        document.getElementById('s1-badge').textContent = `CHALLENGER 01 • ${fa.title.toUpperCase()}`;
-        document.getElementById('s1-badge').style.borderColor = fa.accent;
-        document.getElementById('s1-badge').style.color = fa.accent;
-        document.getElementById('s1-name').textContent = fa.name;
-        document.getElementById('s1-ability').textContent = `⚔ ${fa.weapon} • ${fa.ability}`;
-        document.getElementById('s1-card').style.borderColor = fa.accent;
-
-        document.getElementById('s2-badge').textContent = `CHALLENGER 02 • ${fb.title.toUpperCase()}`;
-        document.getElementById('s2-badge').style.borderColor = fb.accent;
-        document.getElementById('s2-badge').style.color = fb.accent;
-        document.getElementById('s2-name').textContent = fb.name;
-        document.getElementById('s2-ability').textContent = `⚡ ${fb.weapon} • ${fb.ability}`;
-        document.getElementById('s2-card').style.borderColor = fb.accent;
-
-        document.getElementById('s3-sub').textContent = `${fa.ability} × ${fb.ability}`;
-
-        document.getElementById('poll-name-a').textContent = fa.name;
-        document.getElementById('poll-name-a').style.color = fa.accent;
-        document.getElementById('poll-role-a').textContent = fa.title;
-        document.getElementById('poll-a').style.borderColor = fa.accent;
-
-        document.getElementById('poll-name-b').textContent = fb.name;
-        document.getElementById('poll-name-b').style.color = fb.accent;
-        document.getElementById('poll-role-b').textContent = fb.title;
-        document.getElementById('poll-b').style.borderColor = fb.accent;
-
-        document.getElementById('cta-kw').textContent = brief.ctaKeyword || 'ANIME';
-
         window.renderFrame(0);
       };
 
       window.renderFrame = function (t) {
         if (!PAYLOAD) return;
-        const { brief, timings } = PAYLOAD;
+        const { timings } = PAYLOAD;
         const duration = timings.duration;
-        const scenes = timings.scenes;
-        const fa = brief.fighters.a;
-        const fb = brief.fighters.b;
+        const scenes = timings.scenes || [];
+        const clashIdx = Math.max(0, scenes.length - 1);
 
-        // Clock & VS power meters oscillate with fight momentum
-        document.getElementById('hud-clock').textContent = `${formatClock(t)} / ${formatClock(duration)}`;
-        let activeIdx = 0;
-        for (let i = 0; i < scenes.length; i++) {
-          if (t >= scenes[i].start) activeIdx = i;
-        }
-        const meterA = activeIdx === 1 ? 1.0 : (activeIdx === 2 ? 0.72 : (activeIdx === 3 ? 0.92 : 0.85));
-        const meterB = activeIdx === 2 ? 1.0 : (activeIdx === 1 ? 0.72 : (activeIdx === 3 ? 0.92 : 0.85));
-        document.getElementById('meter-a').style.transform = `scaleX(${meterA.toFixed(3)})`;
-        document.getElementById('meter-b').style.transform = `scaleX(${meterB.toFixed(3)})`;
-
-        // Deterministic camera shake on scene cuts and clash beat
+        // Quick camera shake ONLY on cuts into scenes 2, 3, and 4
         let shakeAmp = 0;
         for (let i = 1; i < scenes.length; i++) {
           const dt = t - scenes[i].start;
-          const burstDur = i === 3 ? 0.65 : 0.28;
-          const peak = i === 3 ? 28 : 14;
+          const isClash = i === clashIdx;
+          const burstDur = isClash ? 0.55 : 0.24;
+          const peak = isClash ? 26 : 14;
           if (dt >= 0 && dt < burstDur) {
-            shakeAmp = Math.max(shakeAmp, peak * Math.exp(-dt * (i === 3 ? 5.5 : 12)));
+            shakeAmp = Math.max(shakeAmp, peak * Math.exp(-dt * (isClash ? 6.5 : 13)));
           }
         }
-        const dx = shakeAmp * Math.sin(t * 95);
-        const dy = shakeAmp * Math.cos(t * 112);
+        const dx = shakeAmp * Math.sin(t * 98);
+        const dy = shakeAmp * Math.cos(t * 116);
         document.getElementById('shake-root').style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
 
-        // 1-frame B&W impact flashes right at scene transitions (strongest on clash)
+        // Brief 0.08s white anime impact flash on cuts (strongest on climax collision)
         let flashOp = 0;
         for (let i = 1; i < scenes.length; i++) {
           const dt = t - scenes[i].start;
-          if (dt >= 0 && dt < 0.085) {
-            flashOp = Math.max(flashOp, (i === 3 ? 0.95 : 0.55) * (1 - dt / 0.085));
+          if (dt >= 0 && dt < 0.08) {
+            const strength = i === clashIdx ? 0.92 : 0.58;
+            flashOp = Math.max(flashOp, strength * (1 - dt / 0.08));
           }
         }
         document.getElementById('impact-flash').style.opacity = flashOp.toFixed(4);
 
-        // Background crossfades + energetic Ken Burns motion
+        // Fallback image Ken Burns (only visible when not using full-motion video)
         scenes.forEach((sc, idx) => {
           const el = document.getElementById(`bg-scene-${idx}`);
           if (!el) return;
-          const inP = idx === 0 ? 1 : easeOutCubic(prog(t, sc.start - 0.14, 0.22));
-          const outP = idx === scenes.length - 1 ? 1 : 1 - easeInOutCubic(prog(t, sc.end - 0.14, 0.18));
+          const inP = idx === 0 ? 1 : easeOutCubic(prog(t, sc.start - 0.1, 0.16));
+          const outP = idx === scenes.length - 1 ? 1 : 1 - easeInOutCubic(prog(t, sc.end - 0.1, 0.14));
           const op = clamp(Math.min(inP, outP));
           el.style.opacity = op.toFixed(4);
           if (op > 0.001) {
             const localP = prog(t, sc.start, sc.end - sc.start);
-            const zoom = idx === 3 ? lerp(1.06, 1.24, localP) : lerp(1.04, 1.15, localP);
-            const panY = idx % 2 === 0 ? lerp(10, -14, localP) : lerp(-12, 12, localP);
+            const zoom = idx === clashIdx ? lerp(1.04, 1.22, localP) : lerp(1.02, 1.13, localP);
+            const panY = idx % 2 === 0 ? lerp(8, -12, localP) : lerp(-10, 10, localP);
             el.style.transform = `translate3d(0, ${panY.toFixed(1)}px, 0) scale(${zoom.toFixed(4)})`;
           }
         });
 
-        // Aura color tint
-        const aura = document.getElementById('aura-overlay');
-        if (activeIdx === 1) {
-          aura.style.background = `radial-gradient(circle at 50% 60%, ${fa.accent}66 0%, transparent 65%)`;
-        } else if (activeIdx === 2) {
-          aura.style.background = `radial-gradient(circle at 50% 55%, ${fb.accent}66 0%, transparent 65%)`;
-        } else if (activeIdx === 3) {
-          aura.style.background = `radial-gradient(circle at 25% 50%, ${fa.accent}77 0%, transparent 55%), radial-gradient(circle at 75% 50%, ${fb.accent}77 0%, transparent 55%)`;
-        } else {
-          aura.style.background = `radial-gradient(circle at 20% 45%, ${fa.accent}44 0%, transparent 55%), radial-gradient(circle at 80% 45%, ${fb.accent}44 0%, transparent 55%)`;
-        }
-
-        // Anime speed lines during action scenes (1, 2, 3)
+        // Radial speed lines — brief 0.45s burst ONLY on scene 4 climax collision
         const speedEl = document.getElementById('speed-lines');
-        const speedOp = activeIdx === 3 ? 0.52 : (activeIdx === 1 || activeIdx === 2 ? 0.24 : 0.06);
-        const speedRot = (t * 28) % 360;
-        speedEl.style.opacity = speedOp.toFixed(3);
-        speedEl.style.transform = `rotate(${activeIdx === 3 ? speedRot.toFixed(1) : '0'}deg)`;
-
-        // Diagonal clash slash beam during climax
-        const beam = document.getElementById('slash-beam');
-        if (activeIdx === 3) {
-          const dt3 = t - scenes[3].start;
-          const beamPulse = dt3 < 1.2 ? clamp(Math.sin(dt3 * Math.PI / 1.2)) : 0.15;
-          beam.style.opacity = beamPulse.toFixed(3);
+        const clashStart = scenes[clashIdx]?.start ?? 999;
+        const clashDt = t - clashStart;
+        if (clashDt >= 0 && clashDt < 0.45) {
+          const burst = (1 - clashDt / 0.45) * 0.62;
+          speedEl.style.opacity = burst.toFixed(3);
+          speedEl.style.transform = `rotate(${(clashDt * 90).toFixed(1)}deg)`;
         } else {
-          beam.style.opacity = '0';
+          speedEl.style.opacity = '0';
         }
 
-        // Scene overlays
-        scenes.forEach((sc, idx) => {
-          const el = document.getElementById(`sc-${idx}`);
-          if (!el) return;
-          const inP = easeOutCubic(prog(t, sc.start, 0.22));
-          const outP = idx === scenes.length - 1 ? 1 : 1 - easeInOutCubic(prog(t, sc.end - 0.16, 0.16));
-          const op = clamp(Math.min(inP, outP));
-          el.style.opacity = op.toFixed(4);
-          el.style.transform = `translate3d(0, ${lerp(28, 0, inP).toFixed(1)}px, 0) scale(${lerp(0.96, 1, inP).toFixed(3)})`;
-        });
+        // Opening title (0.0s - 1.85s only)
+        const openEl = document.getElementById('opening-title');
+        if (t <= 1.85) {
+          const inP = easeOutCubic(prog(t, 0, 0.22));
+          const outP = 1 - easeInOutCubic(prog(t, 1.45, 0.4));
+          openEl.style.opacity = clamp(Math.min(inP, outP)).toFixed(4);
+          openEl.style.transform = `scale(${lerp(1.16, 1.0, inP).toFixed(3)})`;
+        } else {
+          openEl.style.opacity = '0';
+        }
 
-        // Strictly single active word caption highlight
-        const capBox = document.getElementById('caption-box');
+        // Final cliffhanger text (last 1.8s only)
+        const closeEl = document.getElementById('closing-title');
+        const closeStart = Math.max(0, duration - 1.8);
+        if (t >= closeStart) {
+          const inP = easeOutCubic(prog(t, closeStart, 0.22));
+          closeEl.style.opacity = inP.toFixed(4);
+          closeEl.style.transform = `scale(${lerp(1.18, 1.0, inP).toFixed(3)})`;
+        } else {
+          closeEl.style.opacity = '0';
+        }
+
+        // Pure anime cinema subtitles (strictly single active word, NO background box)
+        const capLine = document.getElementById('caption-line');
         const words = timings.words || [];
         let activeWordIdx = -1;
         for (let i = 0; i < words.length; i++) {
@@ -781,11 +422,11 @@
         }
 
         if (!activePhrase) {
-          capBox.style.opacity = '0';
-          capBox.innerHTML = '';
+          capLine.style.opacity = '0';
+          capLine.innerHTML = '';
         } else {
-          const pEnv = easeOutCubic(prog(t, activePhrase.start - 0.05, 0.1));
-          capBox.style.opacity = pEnv.toFixed(4);
+          const pEnv = easeOutCubic(prog(t, activePhrase.start - 0.05, 0.09));
+          capLine.style.opacity = pEnv.toFixed(4);
           const activeWordObj = activeWordIdx >= 0 ? words[activeWordIdx] : null;
           let html = '';
           for (let i = 0; i < activePhrase.words.length; i++) {
@@ -793,11 +434,11 @@
             const isActive = activeWordObj && w.start === activeWordObj.start && w.word === activeWordObj.word;
             const isSpoken = activeWordObj ? w.start < activeWordObj.start : t > w.end;
             const cls = isActive ? 'cap-word active' : (isSpoken ? 'cap-word spoken' : 'cap-word');
-            const scale = isActive ? 1.07 : 1;
+            const scale = isActive ? 1.08 : 1;
             const esc = w.word.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             html += `<span class="${cls}" style="transform: scale(${scale});">${esc}</span>`;
           }
-          capBox.innerHTML = html;
+          capLine.innerHTML = html;
         }
       };
     })();

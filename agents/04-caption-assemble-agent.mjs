@@ -86,7 +86,7 @@ function buildMetadata(brief, config) {
   if (brief.mode === 'anime-fight') {
     const fa = brief.fighters.a;
     const fb = brief.fighters.b;
-    const ytTitle = `${fa.name} vs ${fb.name} — Original AI Anime Duel! Who Wins? #Shorts`.slice(0, 98);
+    const ytTitle = `${fa.name} vs ${fb.name} — Anime Fight Duel! Who Wins? #Shorts`.slice(0, 98);
     return {
       runId: brief.runId,
       mode: brief.mode,
@@ -96,29 +96,24 @@ function buildMetadata(brief, config) {
       youtube: {
         title: ytTitle,
         description:
-          trendLead +
-          `${fa.name} (${fa.title} — ${fa.ability}) collides with ${fb.name} (${fb.title} — ${fb.ability}) in this 100% original AI-assisted anime duel!\n\n` +
-          `⚡ Want the exact AI workflow & prompts?\n${funnel.offerTitle}: ${funnel.linkPlaceholder}\n\n` +
-          `Comment who takes Part 2 below!\n\n#Shorts #Anime #AIAnime #AnimeFight #OriginalAnime`,
-        tags: ['shorts', 'anime', 'ai anime', 'anime fight', 'original anime', fa.name.toLowerCase(), fb.name.toLowerCase()],
-        pinnedComment: `Who wins Part 2: ${fa.name} or ${fb.name}? 👇\nAI workflow & prompt stack: ${funnel.linkPlaceholder}`,
+          `${fa.name} (${fa.title} — ${fa.ability}) vs ${fb.name} (${fb.title} — ${fb.ability})! ⚔️🔥\n\n` +
+          `Who survives the final clash? Drop your winner in the comments!\n\n#Shorts #Anime #AnimeFight #AIAnime #Sakuga #Shonen`,
+        tags: ['shorts', 'anime', 'anime fight', 'ai anime', 'sakuga', 'shonen', fa.name.toLowerCase(), fb.name.toLowerCase()],
+        pinnedComment: `Who wins: ${fa.name} or ${fb.name}? 👇🔥`,
       },
       instagram: {
         caption:
-          trendLead +
-          `Who actually wins: ${fa.name} (${fa.title}) vs ${fb.name} (${fb.title})? ⚡🔥\n\n` +
-          `100% original anime duel made with our automated AI pipeline.\n\n` +
-          `Comment "${kw}" and I'll DM you the exact workflow & prompts 👇\n\n` +
-          `#anime #aianime #animefight #originalanime #animeedit #aicreator #reels`,
-        hashtags: ['#anime', '#aianime', '#animefight', '#originalanime', '#animeedit', '#aicreator', '#reels'],
+          `${fa.name} vs ${fb.name} — Who survives the final clash? ⚔️🔥\n\n` +
+          `Drop your winner below! 👇\n\n` +
+          `#anime #animefight #aianime #sakuga #shonen #animeedit #reels`,
+        hashtags: ['#anime', '#animefight', '#aianime', '#sakuga', '#shonen', '#animeedit', '#reels'],
         manychatKeyword: kw,
         manychatDm: funnel.dmTemplate,
       },
       facebook: {
         description:
-          trendLead +
-          `${fa.name} vs ${fb.name} — Original AI Anime Duel!\n\n` +
-          `Drop your vote in the comments for Part 2! Comment "${kw}" to get the AI tools we used.\n\n#Anime #AIAnime #Reels`,
+          `${fa.name} vs ${fb.name} — Who survives the final clash? ⚔️🔥\n\n` +
+          `Drop your winner in the comments! 👇\n\n#Anime #AnimeFight #AIAnime #Reels`,
       },
     };
   }
@@ -275,7 +270,8 @@ async function main() {
   const ffmpegPath = findFfmpeg();
   const fps = timings.fps || config.fps || 30;
   const totalFrames = Math.ceil(timings.duration * fps);
-  const musicVol = brief.mode === 'anime-fight' ? '0.16' : '0.14';
+  const musicVol = brief.mode === 'anime-fight' ? '0.24' : '0.14';
+  const sfxVol = brief.mode === 'anime-fight' ? '0.62' : '0.45';
 
   const { server, port } = await startStaticServer(templatePath, runDir);
   let browser;
@@ -353,7 +349,7 @@ async function main() {
         '-i', musicPath,
         '-i', sfxPath,
         '-filter_complex',
-        `[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[vout];[2:a]volume=1.18[vo];[3:a]volume=${musicVol}[mus];[4:a]volume=0.45[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
+        `[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[vout];[2:a]volume=1.18[vo];[3:a]volume=${musicVol}[mus];[4:a]volume=${sfxVol}[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
         '-map', '[vout]',
         '-map', '[aout]',
         '-c:v', 'libx264',
@@ -406,7 +402,7 @@ async function main() {
         '-i', musicPath,
         '-i', sfxPath,
         '-filter_complex',
-        `[1:a]volume=1.18[vo];[2:a]volume=${musicVol}[mus];[3:a]volume=0.45[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
+        `[1:a]volume=1.18[vo];[2:a]volume=${musicVol}[mus];[3:a]volume=${sfxVol}[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
         '-map', '0:v:0',
         '-map', '[aout]',
         '-c:v', 'libx264',

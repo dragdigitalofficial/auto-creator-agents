@@ -518,7 +518,7 @@ function isValidLlmScript(script, title, requiredWords) {
   if (typeof script !== 'string') return false;
   const trimmed = script.trim();
   const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
-  if (wordCount < 40 || wordCount > 140) return false;
+  if (wordCount < 30 || wordCount > 140) return false;
   if (title !== undefined && (typeof title !== 'string' || title.trim().length < 5)) return false;
   const lower = trimmed.toLowerCase();
   return requiredWords.every((w) => lower.includes(w.toLowerCase()));
@@ -528,27 +528,19 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
   const voiceCfg = config.voices['anime-fight'];
   const funnel = config.affiliateFunnels['anime-fight'];
   const styleLock = roster.styleLock;
-  const fighterASeed = fighterA.seedImage || 'scene-2-ronin.png';
-  const fighterBSeed =
-    fighterB.seedImage && fighterB.seedImage !== fighterASeed
-      ? fighterB.seedImage
-      : fighterASeed === 'scene-2-ronin.png'
-        ? 'scene-3-monk.png'
-        : 'scene-2-ronin.png';
 
   const script =
-    `Who actually wins when ${fighterA.name} faces ${fighterB.name}? ` +
-    `First, ${fighterA.name}, the ${fighterA.title}. He draws his ${fighterA.weapon} and unleashes ${fighterA.ability}, slicing through the night air in pure violet fire. ` +
-    `Then ${fighterB.name}, the ${fighterB.title}, locks in. With ${fighterB.weapon}, he triggers ${fighterB.ability}, shattering the street beneath him in crackling lightning. ` +
-    `Clash! Shadow steel meets raw voltage in a shockwave that tears the skyline apart. ` +
-    `Comment who takes Part Two, and comment ${funnel.keyword} if you want the exact AI workflow and prompts sent to your DMs.`;
+    `Watch what happens when ${fighterA.name} collides with ${fighterB.name}. ` +
+    `First, ${fighterA.name} leaps from the shadows and slams ${fighterA.ability} straight down with explosive force! ` +
+    `Then ${fighterB.name} blocks the strike and explodes back with a blazing ${fighterB.ability} counter! ` +
+    `Clash! Pure anime power tears the night sky apart! Who survives this fight? Comment below!`;
 
   return {
     runId,
     createdAt: new Date().toISOString(),
     mode: 'anime-fight',
     hookStyle: 'vs-debate',
-    title: `${fighterA.name} vs ${fighterB.name} | Original AI Anime Duel`,
+    title: `${fighterA.name} vs ${fighterB.name} | Anime Fight Duel`,
     topicKey,
     script,
     voice: voiceCfg.voice,
@@ -560,63 +552,51 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
     scenes: [
       {
         id: 'staredown',
-        boundaryWord: 'Who',
-        badge: 'ORIGINAL ANIME DUEL',
+        boundaryWord: 'Watch',
+        badge: 'ANIME DUEL',
         headline: `${fighterA.name} VS ${fighterB.name}`,
-        subtext: `${fighterA.title} meets ${fighterB.title}`,
+        subtext: `${fighterA.title} vs ${fighterB.title}`,
         accentColor: fighterA.accent,
         secondaryColor: fighterB.accent,
         seedImage: 'scene-1-staredown.png',
-        visualPrompt: `${styleLock}. Wide vertical standoff at night in a rain-slicked neon cyber-shrine alley: on the left ${fighterA.visual}; on the right ${fighterB.visual}.`,
-        motionPrompt: 'Slow tense push-in camera, drifting rain and glowing embers, swirling cloak physics, subtle lightning flicker, 2D cel-shaded anime.',
+        visualPrompt: `${styleLock}. Wide dramatic battleground on a ruined moonlit Tokyo skyscraper rooftop at night: on the left ${fighterA.visual}, charging forward; on the right ${fighterB.visual}, crouched in a blazing fighting stance. Lightning cracks between them, concrete shatters underfoot, both fighters locked on each other.`,
+        motionPrompt: 'Dynamic anime fight opening, fast camera push-in between both fighters as they lunge toward each other, billowing coats, crackling lightning and flying concrete debris, explosive energy aura, fluid 2D cel-shaded sakuga animation.',
       },
       {
-        id: 'fighter-a',
+        id: 'slash',
         boundaryWord: 'First',
-        badge: `CHALLENGER 01 • ${fighterA.title.toUpperCase()}`,
+        badge: fighterA.name,
         headline: fighterA.name,
-        subtext: `${fighterA.weapon} • ${fighterA.ability}`,
+        subtext: fighterA.ability,
         accentColor: fighterA.accent,
-        secondaryColor: fighterA.secondary,
-        seedImage: fighterASeed,
-        visualPrompt: `${styleLock}. Intense medium action shot of ${fighterA.visual}, dramatic low angle, glowing energy burst.`,
-        motionPrompt: 'Rapid camera snap-in, weapon unsheathed in one explosive flash, swirling dark ink aura, anime speed lines, impact frame.',
+        secondaryColor: fighterB.accent,
+        seedImage: 'scene-2-slash.png',
+        visualPrompt: `${styleLock}. Dynamic low-angle mid-battle action frame: ${fighterA.visual} leaps through the night air crashing ${fighterA.weapon} diagonally downward onto ${fighterB.visual} blocking the strike with crossed forearms. Massive sparks, impact shockwave, shattered rooftop debris flying outward.`,
+        motionPrompt: 'Explosive anime sword clash, rapid downward slash smashing onto glowing forearms, showering bright sparks, heavy weapon recoil, dynamic camera shake, flying debris and speed lines, fluid 2D cel-shaded sakuga fight animation.',
       },
       {
-        id: 'fighter-b',
+        id: 'counter',
         boundaryWord: 'Then',
-        badge: `CHALLENGER 02 • ${fighterB.title.toUpperCase()}`,
+        badge: fighterB.name,
         headline: fighterB.name,
-        subtext: `${fighterB.weapon} • ${fighterB.ability}`,
+        subtext: fighterB.ability,
         accentColor: fighterB.accent,
-        secondaryColor: fighterB.secondary,
-        seedImage: fighterBSeed,
-        visualPrompt: `${styleLock}. Dynamic floating action shot of ${fighterB.visual}, concrete cracking beneath from shockwave energy.`,
-        motionPrompt: 'High-speed vertical rush, electric arcs bursting outward, debris levitating upward, bright anime energy flare.',
+        secondaryColor: fighterA.accent,
+        seedImage: 'scene-3-counter.png',
+        visualPrompt: `${styleLock}. Explosive close-quarters anime counter-attack: ${fighterB.visual} ducks under the strike and drives a blinding ${fighterB.ability} uppercut directly into ${fighterA.visual}'s torso. Shockwave rings, shattered glass, wind speed lines across a ruined moonlit rooftop.`,
+        motionPrompt: 'High-speed anime counter punch impact, shockwave ring bursting outward from torso hit, wind gusts and shattered glass flying past camera, fierce hair and coat whip physics, whip-pan zoom, fluid 2D cel-shaded sakuga animation.',
       },
       {
         id: 'clash',
         boundaryWord: 'Clash',
-        badge: 'FINAL IMPACT',
-        headline: 'ULTIMATE CLASH',
-        subtext: `${fighterA.ability} × ${fighterB.ability}`,
-        accentColor: '#f43f5e',
-        secondaryColor: '#38bdf8',
-        seedImage: 'scene-4-clash.png',
-        visualPrompt: `${styleLock}. Explosive mid-air climax clash between ${fighterA.name}'s ${fighterA.ability} and ${fighterB.name}'s ${fighterB.ability}, brilliant white shockwave ring in center, flying neon sparks and shattered debris.`,
-        motionPrompt: 'Sudden 1-frame black-and-white impact flash, violent camera shake, expanding spherical shockwave, hyper-fast anime sakuga particles.',
-      },
-      {
-        id: 'cta',
-        boundaryWord: 'Comment',
-        badge: 'PART 2 VOTING OPEN',
+        badge: 'FINAL CLASH',
         headline: 'WHO WINS?',
-        subtext: `Comment "${funnel.keyword}" for the AI workflow`,
-        accentColor: '#a3e635',
-        secondaryColor: '#38bdf8',
-        seedImage: 'scene-1-staredown.png',
-        visualPrompt: `${styleLock}. Moody aftermath silhouette of both fighters facing off across glowing embers and mist, generous dark negative space in center.`,
-        motionPrompt: 'Dramatic slow pull-back with floating embers and pulsing glow.',
+        subtext: `${fighterA.ability} × ${fighterB.ability}`,
+        accentColor: fighterA.accent,
+        secondaryColor: fighterB.accent,
+        seedImage: 'scene-4-clash.png',
+        visualPrompt: `${styleLock}. Apocalyptic mid-air anime climax collision: BOTH fighters suspended mid-air colliding head-on in the center — ${fighterA.visual} unleashing a colossal ${fighterA.ability} beam directly into ${fighterB.visual}'s blinding ${fighterB.ability} shockwave blast. Dark night sky tearing apart with blinding impact light and orbiting boulders.`,
+        motionPrompt: 'Insane anime climax beam clash, both fighters surging forward mid-air as colossal energy waves collide violently in the center, blinding flash pulses, violent camera shake, orbiting shattered boulders, intense sakuga arcs and sparks.',
       },
     ],
   };
@@ -734,32 +714,33 @@ async function main() {
       reasons: trendInspiration.reasons,
     };
     brief.scenes[0].badge = trendInspiration.trendTag;
-    // Anchor opening spoken hook to today's viral debate while keeping boundary words intact
-    const viralHookPrefix = `Everyone is debating ${trendInspiration.shortTopic} — so `;
-    brief.script = viralHookPrefix + brief.script.charAt(0).toLowerCase() + brief.script.slice(1);
-    brief.scenes[0].boundaryWord = 'Everyone';
+    // Keep anime fight opening hook fast and pure (trend context stays in brief.trendInspiration & social caption)
 
     if (cycleLabel) {
-      brief.title = `${fighterA.name} vs ${fighterB.name} (${cycleLabel}) | Original AI Anime Duel`;
+      brief.title = `${fighterA.name} vs ${fighterB.name} (${cycleLabel}) | Anime Fight Duel`;
     }
 
     // Optional LLM script upgrade when API key is configured
     const llm = await generateStructuredJson(
-      'You recreate today\'s #1 viral anime trend into a fresh, 100% original copyright-safe 22-30 second vertical anime battle narration script for Reels/Shorts. Return strict JSON.',
-      `Top viral trends today:\n${(trendInspiration.topCandidates.length ? trendInspiration.topCandidates : [trendInspiration.topic]).join('\n')}\n\nCreate an original recreated AI anime duel script inspired by "${trendInspiration.topic}" between ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) and ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}).
+      'You write short, adrenaline-packed 15-18 second shonen anime fight narration scripts for vertical Reels/Shorts. Return strict JSON.',
+      `Current trending anime vibe (subtle inspiration only, do NOT quote headlines): "${trendInspiration.topic}"\n\nWrite a hype 4-beat combat narration for an original shonen anime fight between ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) and ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}).
 Constraints:
-- 70 to 90 words total.
-- Must contain exact transition words in order: start with "Who", then "First", then "Then", then "Clash", then "Comment".
-- End with a CTA telling viewers to comment ${brief.ctaKeyword} for the AI workflow.
-- Zero copyrighted anime character names (keep it 100% original & monetizable).
+- 38 to 52 words total (~15 to 18 seconds spoken fast).
+- Must contain these exact transition words in order: start with "Watch", then "First", then "Then", then "Clash".
+- Zero marketing pitches! Do NOT mention AI, workflows, prompts, DMs, or link in bio.
+- End with: "Who wins this fight? Comment below!"
+- Zero copyrighted anime character names (100% original & monetizable).
 Return JSON: {"title": string, "script": string}`,
     );
-    if (isValidLlmScript(llm?.data?.script, llm?.data?.title, ['who', 'first', 'then', 'clash', 'comment'])) {
-      brief.script = llm.data.script.trim();
-      brief.scenes[0].boundaryWord = 'Who';
-      brief.title = String(llm.data.title).trim().slice(0, 95);
-      brief.llmProvider = llm.provider;
-      console.log(`[agent-1:research] Script enhanced by ${llm.provider} (${llm.model})`);
+    if (isValidLlmScript(llm?.data?.script, llm?.data?.title, ['watch', 'first', 'then', 'clash'])) {
+      const llmWords = llm.data.script.trim().split(/\s+/).filter(Boolean).length;
+      if (llmWords >= 34 && llmWords <= 65 && !/\b(ai|workflow|prompt|dm|dms)\b/i.test(llm.data.script)) {
+        brief.script = llm.data.script.trim();
+        brief.scenes[0].boundaryWord = 'Watch';
+        brief.title = String(llm.data.title).trim().slice(0, 95);
+        brief.llmProvider = llm.provider;
+        console.log(`[agent-1:research] Script enhanced by ${llm.provider} (${llm.model})`);
+      }
     }
   } else {
     const stack = pickToolStack(historyRuns);

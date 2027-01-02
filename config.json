@@ -1,5 +1,5 @@
 {
-  "defaultMode": "auto",
+  "defaultMode": "anime-fight",
   "creatorHandle": "@helmvideos",
   "fbPageId": "61598242494157",
   "brandName": "HelmVideos AI Studio",
@@ -11,9 +11,10 @@
   "kaggleUsername": "dragdigital",
   "hfWanSpaces": [
     "prithivMLmods/Wan2.2-Fast",
-    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom"
+    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+    "Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora"
   ],
-  "hfMaxClipsPerRun": 3,
+  "hfMaxClipsPerRun": 4,
   "fps": 30,
   "width": 1080,
   "height": 1920,
