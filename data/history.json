@@ -452,7 +452,7 @@
         }
       },
       "metrics": {
-        "igLikes": 0,
+        "igLikes": 1,
         "igComments": 0
       }
     },
@@ -570,6 +570,37 @@
           "id": null,
           "note": "DRY_RUN=true"
         }
+      }
+    },
+    {
+      "runId": "2027-01-02T15-26-39-anime",
+      "createdAt": "2027-01-02T15:26:39.795Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kairo-vs-renji",
+      "title": "KAIRO vs RENJI | 3D Anime Fight",
+      "viralScore": 85,
+      "trendTopic": "Jujutsu Kaisen Season 4 is Officially Unleashing The Strongest Dual Cursed Technique User",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "17949463479392082"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "5007048329528018"
+        }
+      },
+      "metrics": {
+        "igLikes": 0,
+        "igComments": 0
       }
     }
   ]

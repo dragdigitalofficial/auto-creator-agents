@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-02T13:41:41.520Z",
+  "updatedAt": "2027-01-02T15:31:53.371Z",
   "modeScores": {
     "anime-fight": {
-      "runs": 16,
+      "runs": 17,
       "totalViews": 0,
-      "totalEngagements": 5,
-      "score": 4.75
+      "totalEngagements": 6,
+      "score": 5.24
     },
     "ai-tools": {
       "runs": 4,
@@ -16,9 +16,9 @@
   },
   "hookScores": {
     "vs-debate": {
-      "runs": 16,
-      "totalWeight": 66,
-      "score": 4.13
+      "runs": 17,
+      "totalWeight": 77,
+      "score": 4.53
     },
     "time-saved": {
       "runs": 2,
@@ -48,15 +48,15 @@
       "connected": true,
       "followers": 2,
       "totalPlays": 0,
-      "totalLikes": 8,
+      "totalLikes": 9,
       "totalComments": 0,
-      "reelsTracked": 7
+      "reelsTracked": 8
     },
     "facebook": {
       "connected": true,
       "followers": 2,
       "totalPlays": 0,
-      "reelsTracked": 7
+      "reelsTracked": 8
     }
   },
   "recommendations": [
