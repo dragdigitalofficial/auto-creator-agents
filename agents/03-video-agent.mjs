@@ -289,7 +289,7 @@ function tryKaggleWanBatch(missingItems, runDir, config) {
     const okLine = stdout.split(/\r?\n/).find((l) => l.startsWith('OK:kaggle:'));
     console.log(`[agent-3:video] Kaggle batch result: ${okLine || 'completed'}`);
   } catch (err) {
-    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-6).join(' | ');
+    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-20).join(' | ');
     console.warn(`[agent-3:video] Kaggle batch fallback: ${msg}`);
   }
 

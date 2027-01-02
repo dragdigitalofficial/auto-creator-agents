@@ -44,60 +44,69 @@ import json
 import os
 import subprocess
 import sys
+import traceback
 
-print("[kaggle-wan22] Installing dependencies...")
-subprocess.check_call([
-    sys.executable, "-m", "pip", "install", "-q",
-    "diffusers>=0.35.0", "transformers", "accelerate",
-    "imageio[ffmpeg]", "ftfy", "sentencepiece", "pillow",
-])
+os.environ["HF_HOME"] = "/tmp/hf_cache"
+os.environ["HUGGINGFACE_HUB_CACHE"] = "/tmp/hf_cache"
 
-import torch
-from PIL import Image
-from diffusers import WanImageToVideoPipeline
-from diffusers.utils import export_to_video
+try:
+    print("[kaggle-wan22] Installing dependencies...", flush=True)
+    subprocess.check_call([
+        sys.executable, "-m", "pip", "install", "-q", "-U",
+        "diffusers>=0.35.0", "transformers>=4.49.0", "accelerate",
+        "imageio[ffmpeg]", "ftfy", "sentencepiece", "pillow",
+    ])
 
-JOBS = json.loads({jobs_json!r})
-NEG = "blurry, low quality, chaotic, deformed, watermark, bad anatomy, text, logo, subtitles, static"
+    import torch
+    from PIL import Image
+    from diffusers import AutoencoderKLWan, WanImageToVideoPipeline
+    from diffusers.utils import export_to_video
 
-if not torch.cuda.is_available():
-    raise RuntimeError("No GPU attached to Kaggle kernel. Enable phone verification in Kaggle Settings to unlock free T4 GPU.")
+    JOBS = json.loads({jobs_json!r})
+    NEG = "blurry, low quality, chaotic, deformed, watermark, bad anatomy, text, logo, subtitles, static"
 
-cap = torch.cuda.get_device_capability(0)
-gpu_name = torch.cuda.get_device_name(0)
-dtype = torch.bfloat16 if cap[0] >= 8 else torch.float16
-print(f"[kaggle-wan22] GPU={{gpu_name}} cc={{cap}} dtype={{dtype}} | jobs={{len(JOBS)}}")
+    if not torch.cuda.is_available():
+        raise RuntimeError("No GPU attached to Kaggle kernel. Enable phone verification in Kaggle Settings to unlock free T4 GPU.")
 
-model_id = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
-print(f"[kaggle-wan22] Loading {{model_id}}...")
-pipe = WanImageToVideoPipeline.from_pretrained(model_id, torch_dtype=dtype)
-pipe.enable_sequential_cpu_offload()
-if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
-    pipe.vae.enable_tiling()
+    cap = torch.cuda.get_device_capability(0)
+    gpu_name = torch.cuda.get_device_name(0)
+    dtype = torch.bfloat16 if cap[0] >= 8 else torch.float16
+    print(f"[kaggle-wan22] GPU={{gpu_name}} cc={{cap}} dtype={{dtype}} | jobs={{len(JOBS)}}", flush=True)
 
-os.makedirs("/kaggle/working", exist_ok=True)
-for job in JOBS:
-    idx = job["index"]
-    raw = base64.b64decode(job["image_b64"])
-    img = Image.open(io.BytesIO(raw)).convert("RGB").resize((480, 832))
-    print(f"[kaggle-wan22] Rendering scene-{{idx}} (480x832, 49 frames, 24 steps)...")
-    result = pipe(
-        image=img,
-        prompt=job["prompt"],
-        negative_prompt=NEG,
-        height=832,
-        width=480,
-        num_frames=49,
-        guidance_scale=5.0,
-        num_inference_steps=24,
-    )
-    out_mp4 = f"/kaggle/working/scene-{{idx}}.mp4"
-    export_to_video(result.frames[0], out_mp4, fps=16)
-    size_kb = os.path.getsize(out_mp4) / 1024
-    print(f"[kaggle-wan22] Saved {{out_mp4}} ({{size_kb:.0f}} KB)")
-    torch.cuda.empty_cache()
+    model_id = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
+    print(f"[kaggle-wan22] Loading VAE & {{model_id}}...", flush=True)
+    vae = AutoencoderKLWan.from_pretrained(model_id, subfolder="vae", torch_dtype=torch.float32)
+    pipe = WanImageToVideoPipeline.from_pretrained(model_id, vae=vae, torch_dtype=dtype)
+    pipe.enable_sequential_cpu_offload()
+    if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
+        pipe.vae.enable_tiling()
 
-print("[kaggle-wan22] ALL_DONE")
+    os.makedirs("/kaggle/working", exist_ok=True)
+    for job in JOBS:
+        idx = job["index"]
+        raw = base64.b64decode(job["image_b64"])
+        img = Image.open(io.BytesIO(raw)).convert("RGB").resize((384, 672))
+        print(f"[kaggle-wan22] Rendering scene-{{idx}} (384x672, 33 frames, 20 steps)...", flush=True)
+        result = pipe(
+            image=img,
+            prompt=job["prompt"],
+            negative_prompt=NEG,
+            height=672,
+            width=384,
+            num_frames=33,
+            guidance_scale=5.0,
+            num_inference_steps=20,
+        )
+        out_mp4 = f"/kaggle/working/scene-{{idx}}.mp4"
+        export_to_video(result.frames[0], out_mp4, fps=16)
+        size_kb = os.path.getsize(out_mp4) / 1024
+        print(f"[kaggle-wan22] Saved {{out_mp4}} ({{size_kb:.0f}} KB)", flush=True)
+        torch.cuda.empty_cache()
+
+    print("[kaggle-wan22] ALL_DONE", flush=True)
+except Exception:
+    traceback.print_exc()
+    sys.exit(1)
 '''
 
 
@@ -222,6 +231,19 @@ def main() -> None:
             if "complete" in low:
                 break
             if "error" in low or "cancel" in low:
+                try:
+                    err_dir = os.path.join(tmp_dir, "err_logs")
+                    os.makedirs(err_dir, exist_ok=True)
+                    run_cli(["kernels", "output", kernel_ref, "-p", err_dir], env=env, timeout=60)
+                    for fname in sorted(os.listdir(err_dir)):
+                        if fname.endswith(".log"):
+                            fpath = os.path.join(err_dir, fname)
+                            with open(fpath, "r", encoding="utf-8", errors="replace") as lf:
+                                lines = [ln.strip() for ln in lf.read().splitlines() if ln.strip()]
+                            for ln in lines[-35:]:
+                                print(f"[kaggle-log] {ln[:220]}", file=sys.stderr)
+                except Exception as log_err:
+                    print(f"[kaggle-log] Could not fetch error log: {str(log_err)[:180]}", file=sys.stderr)
                 raise RuntimeError(f"Kaggle kernel failed: {status_out[:320]}")
         else:
             raise RuntimeError(f"Kaggle kernel timed out after {args.timeout}s (last status: {last_status[:160]})")
