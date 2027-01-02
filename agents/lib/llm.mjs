@@ -29,32 +29,40 @@ function extractJsonObject(text) {
 export async function generateStructuredJson(systemPrompt, userPrompt, { timeoutMs = 20000 } = {}) {
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(timeoutMs),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            temperature: 0.75,
-            responseMimeType: 'application/json',
-          },
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = extractJsonObject(text);
-        if (parsed) return { provider: 'gemini', model, data: parsed };
-      } else {
-        console.warn(`[llm] Gemini API returned HTTP ${res.status}; falling back.`);
+    const models = [...new Set([
+      process.env.GEMINI_MODEL,
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash',
+    ].filter(Boolean))];
+
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(timeoutMs),
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature: 0.75,
+              responseMimeType: 'application/json',
+            },
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = extractJsonObject(text);
+          if (parsed) return { provider: 'gemini', model, data: parsed };
+        } else {
+          console.warn(`[llm] Gemini model ${model} returned HTTP ${res.status}; trying next.`);
+        }
+      } catch (err) {
+        console.warn(`[llm] Gemini model ${model} error: ${err.message}; trying next.`);
       }
-    } catch (err) {
-      console.warn(`[llm] Gemini API error: ${err.message}; falling back.`);
     }
   }
 

@@ -24,7 +24,8 @@ export function loadConfig() {
     ...raw,
     creatorHandle: process.env.CREATOR_HANDLE || raw.creatorHandle || '@helmvideos',
     fbPageId: process.env.FB_PAGE_ID || raw.fbPageId || null,
-    videoAdapter: process.env.VIDEO_ADAPTER || raw.videoAdapter || 'local-motion',
+    kaggleUsername: process.env.KAGGLE_USERNAME || raw.kaggleUsername || 'dragdigital',
+    videoAdapter: process.env.VIDEO_ADAPTER || raw.videoAdapter || 'auto',
     dryRunEnv: dryRun,
   };
 }

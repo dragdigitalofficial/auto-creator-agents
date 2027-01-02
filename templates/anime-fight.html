@@ -25,6 +25,17 @@
       font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
     }
 
+    body.transparent-overlay,
+    body.transparent-overlay #shake-root {
+      background: transparent !important;
+    }
+    body.transparent-overlay .bg-layer {
+      display: none !important;
+    }
+    body.transparent-overlay .scrim {
+      opacity: 0.55;
+    }
+
     #shake-root {
       position: relative;
       width: 1080px;
@@ -587,7 +598,8 @@
 
       window.initReel = function (payload) {
         PAYLOAD = payload;
-        const { brief, timings, visuals, config } = payload;
+        const { brief, timings, visuals, config, transparentOverlay } = payload;
+        document.body.classList.toggle('transparent-overlay', Boolean(transparentOverlay));
         PHRASES = buildPhrases(timings.words || []);
         buildSpeedLines();
 

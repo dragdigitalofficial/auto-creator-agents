@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_DIR, loadConfig, parseArgs } from './lib/config.mjs';
+import { execFileSync } from 'node:child_process';
+import { DATA_DIR, REPO_ROOT, loadConfig, parseArgs } from './lib/config.mjs';
+import { findPython } from './lib/runtime.mjs';
 import { readJson, writeJson } from './lib/state.mjs';
 
 function makeEditorialSvg(accentHex, secondaryHex, seedIndex) {
@@ -148,6 +150,57 @@ async function tryGeminiVeoVideo(imagePath, motionPrompt, outMp4) {
   }
 }
 
+function tryHfWanVideo(imagePath, motionPrompt, outMp4, config) {
+  const workerPath = path.join(REPO_ROOT, 'agents', '03b-hf-wan-video.py');
+  const pythonBin = findPython();
+  const spaces = Array.isArray(config.hfWanSpaces) && config.hfWanSpaces.length > 0
+    ? config.hfWanSpaces.join(',')
+    : 'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,prithivMLmods/Wan2.2-Fast';
+  try {
+    const stdout = execFileSync(
+      pythonBin,
+      [
+        workerPath,
+        '--image', imagePath,
+        '--prompt', motionPrompt,
+        '--out', outMp4,
+        '--duration', '3.5',
+        '--spaces', spaces,
+      ],
+      {
+        cwd: REPO_ROOT,
+        env: process.env,
+        timeout: 240000,
+        encoding: 'utf-8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    );
+    const okLine = stdout.split(/\r?\n/).find((l) => l.startsWith('OK:'));
+    if (fs.existsSync(outMp4) && fs.statSync(outMp4).size > 50_000) {
+      return okLine ? okLine.slice(3).trim() : 'hf-wan';
+    }
+    return null;
+  } catch (err) {
+    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-2).join(' | ');
+    console.warn(`[agent-3:video] hf-wan fallback: ${msg}`);
+    return null;
+  }
+}
+
+function tryInboxClip(mode, sceneIndex, outMp4) {
+  const candidates = [
+    path.join(REPO_ROOT, 'inbox', mode, `scene-${sceneIndex}.mp4`),
+    path.join(REPO_ROOT, 'inbox', `scene-${sceneIndex}.mp4`),
+  ];
+  for (const cand of candidates) {
+    if (fs.existsSync(cand) && fs.statSync(cand).size > 50_000) {
+      fs.copyFileSync(cand, outMp4);
+      return path.relative(REPO_ROOT, cand).replace(/\\/g, '/');
+    }
+  }
+  return null;
+}
+
 async function main() {
   const args = parseArgs();
   if (!args['run-dir']) {
@@ -159,10 +212,16 @@ async function main() {
   fs.mkdirSync(assetsDir, { recursive: true });
 
   const brief = readJson(path.join(runDir, 'brief.json'));
-  const adapter = args.adapter || config.videoAdapter || 'local-motion';
+  const requestedAdapter = args.adapter || config.videoAdapter || 'auto';
+  const adapter =
+    requestedAdapter === 'auto'
+      ? (process.env.HF_TOKEN && brief.mode === 'anime-fight' ? 'hf-wan' : 'local-motion')
+      : requestedAdapter;
+  const maxHfClips = Number(process.env.HF_MAX_CLIPS_PER_RUN || config.hfMaxClipsPerRun || 3);
+  let hfClipsUsed = 0;
   const seedAnimeDir = path.join(DATA_DIR, 'seed-assets', 'anime');
 
-  console.log(`[agent-3:video] Mode=${brief.mode} | Adapter=${adapter} | Scenes=${brief.scenes.length}`);
+  console.log(`[agent-3:video] Mode=${brief.mode} | Adapter=${adapter} (requested=${requestedAdapter}) | Scenes=${brief.scenes.length} | HF_MAX=${maxHfClips}`);
 
   const results = [];
   for (let i = 0; i < brief.scenes.length; i++) {
@@ -196,11 +255,25 @@ async function main() {
       source = 'editorial-svg';
     }
 
-    // 2. Optional I2V video clip upgrade when paid video adapter is enabled
+    // 2. Check inbox drop-in clips first (manual Kling/PixVerse/Kaggle MP4s), then AI video adapters
     let videoRel = null;
     const absImage = path.join(runDir, resolvedRel);
     const outClip = path.join(assetsDir, `scene-${i + 1}.mp4`);
-    if (adapter === 'fal-kling' && resolvedRel.endsWith('.png')) {
+    const inboxSrc = tryInboxClip(brief.mode, i + 1, outClip);
+
+    if (inboxSrc) {
+      videoRel = `assets/scene-${i + 1}.mp4`;
+      assetType = 'video';
+      source += `+inbox:${inboxSrc}`;
+    } else if (adapter === 'hf-wan' && resolvedRel.endsWith('.png') && hfClipsUsed < maxHfClips && sc.id !== 'cta') {
+      const usedSpace = tryHfWanVideo(absImage, sc.motionPrompt, outClip, config);
+      if (usedSpace) {
+        hfClipsUsed += 1;
+        videoRel = `assets/scene-${i + 1}.mp4`;
+        assetType = 'video';
+        source += `+hf-wan:${usedSpace}`;
+      }
+    } else if (adapter === 'fal-kling' && resolvedRel.endsWith('.png')) {
       const ok = await tryFalKlingVideo(absImage, sc.motionPrompt, outClip);
       if (ok) {
         videoRel = `assets/scene-${i + 1}.mp4`;

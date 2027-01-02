@@ -7,7 +7,13 @@
     "reelsPerDay": 2,
     "slotsUtc": ["13:00", "20:00"]
   },
-  "videoAdapter": "local-motion",
+  "videoAdapter": "auto",
+  "kaggleUsername": "dragdigital",
+  "hfWanSpaces": [
+    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+    "prithivMLmods/Wan2.2-Fast"
+  ],
+  "hfMaxClipsPerRun": 3,
   "fps": 30,
   "width": 1080,
   "height": 1920,

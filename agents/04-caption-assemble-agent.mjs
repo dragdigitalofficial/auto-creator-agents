@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 import { TEMPLATES_DIR, loadConfig, parseArgs } from './lib/config.mjs';
 import { findChrome, findFfmpeg } from './lib/runtime.mjs';
@@ -155,6 +155,92 @@ function buildMetadata(brief, config) {
   };
 }
 
+function buildMotionBackground(ffmpegPath, runDir, timings, visuals, fps) {
+  const segDir = path.join(runDir, 'tmp');
+  fs.mkdirSync(segDir, { recursive: true });
+  const segPaths = [];
+
+  for (let i = 0; i < timings.scenes.length; i++) {
+    const sc = timings.scenes[i];
+    const vis = (visuals.scenes || [])[i];
+    const dur = Math.max(0.5, sc.end - sc.start);
+    const segOut = path.join(segDir, `seg-${i + 1}.mp4`);
+    const hasVideo = vis?.video && fs.existsSync(path.join(runDir, vis.video));
+    const hasImage = vis?.image && fs.existsSync(path.join(runDir, vis.image));
+
+    if (hasVideo) {
+      const vidAbs = path.join(runDir, vis.video);
+      execFileSync(
+        ffmpegPath,
+        [
+          '-y',
+          '-stream_loop', '-1',
+          '-i', vidAbs,
+          '-t', dur.toFixed(3),
+          '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=' + fps,
+          '-an',
+          '-c:v', 'libx264',
+          '-pix_fmt', 'yuv420p',
+          '-preset', 'veryfast',
+          '-crf', '20',
+          segOut,
+        ],
+        { stdio: 'pipe' }
+      );
+      console.log(`  motion seg-${i + 1}: video (${vis.video}) ${dur.toFixed(2)}s`);
+    } else if (hasImage) {
+      const imgAbs = path.join(runDir, vis.image);
+      execFileSync(
+        ffmpegPath,
+        [
+          '-y',
+          '-loop', '1',
+          '-i', imgAbs,
+          '-t', dur.toFixed(3),
+          '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=' + fps,
+          '-an',
+          '-c:v', 'libx264',
+          '-pix_fmt', 'yuv420p',
+          '-preset', 'veryfast',
+          '-crf', '20',
+          segOut,
+        ],
+        { stdio: 'pipe' }
+      );
+      console.log(`  motion seg-${i + 1}: image (${vis.image}) ${dur.toFixed(2)}s`);
+    } else {
+      execFileSync(
+        ffmpegPath,
+        [
+          '-y',
+          '-f', 'lavfi',
+          '-i', `color=c=#06060b:s=1080x1920:r=${fps}:d=${dur.toFixed(3)}`,
+          '-c:v', 'libx264',
+          '-pix_fmt', 'yuv420p',
+          '-preset', 'veryfast',
+          segOut,
+        ],
+        { stdio: 'pipe' }
+      );
+    }
+    segPaths.push(segOut);
+  }
+
+  const listPath = path.join(segDir, 'concat.txt');
+  fs.writeFileSync(
+    listPath,
+    segPaths.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'),
+    'utf-8'
+  );
+  const bgOut = path.join(runDir, 'bg-motion.mp4');
+  execFileSync(
+    ffmpegPath,
+    ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-c', 'copy', bgOut],
+    { stdio: 'pipe' }
+  );
+  return bgOut;
+}
+
 async function main() {
   const args = parseArgs();
   if (!args['run-dir']) throw new Error('Missing --run-dir <path>');
@@ -239,58 +325,130 @@ async function main() {
       console.log(`  QA frame: ${qaPath} (t=${midT.toFixed(2)}s)`);
     }
 
-    const ffmpegArgs = [
-      '-y',
-      '-f', 'image2pipe',
-      '-vcodec', 'mjpeg',
-      '-framerate', String(fps),
-      '-i', 'pipe:0',
-      '-i', voPath,
-      '-i', musicPath,
-      '-i', sfxPath,
-      '-filter_complex',
-      `[1:a]volume=1.18[vo];[2:a]volume=${musicVol}[mus];[3:a]volume=0.45[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
-      '-map', '0:v:0',
-      '-map', '[aout]',
-      '-c:v', 'libx264',
-      '-pix_fmt', 'yuv420p',
-      '-crf', '18',
-      '-preset', 'veryfast',
-      '-c:a', 'aac',
-      '-b:a', '192k',
-      '-ar', '48000',
-      '-ac', '2',
-      '-shortest',
-      '-movflags', '+faststart',
-      outMp4,
-    ];
+    const hasAnyVideo = (visuals.scenes || []).some(
+      (s) => s.video && fs.existsSync(path.join(runDir, s.video))
+    );
 
-    console.log(`[agent-4:assemble] Encoding ${totalFrames} frames -> ${outMp4}`);
-    const ff = spawn(ffmpegPath, ffmpegArgs, { stdio: ['pipe', 'inherit', 'pipe'] });
-    ff.stdin.on('error', (err) => {
-      console.warn(`[agent-4:assemble] FFmpeg stdin error: ${err.message}`);
-    });
-    let ffStderr = '';
-    ff.stderr.on('data', (c) => { ffStderr += c.toString(); });
-    const ffDone = new Promise((resolve, reject) => {
-      ff.on('error', reject);
-      ff.on('close', (code) => {
-        if (code === 0) resolve();
-        else reject(new Error(`FFmpeg exited with code ${code}\n${ffStderr}`));
+    if (hasAnyVideo) {
+      console.log(`[agent-4:assemble] Full-motion mode! Compositing transparent HUD over real AI video clips...`);
+      const bgMotionPath = buildMotionBackground(ffmpegPath, runDir, timings, visuals, fps);
+
+      // Re-init page with transparent overlay (no static bg images blocking the AI video)
+      await page.evaluate((payload) => window.initReel(payload), {
+        brief,
+        timings,
+        visuals,
+        config,
+        transparentOverlay: true,
       });
-    });
 
-    for (let f = 0; f < totalFrames; f++) {
-      await page.evaluate((t) => window.renderFrame(t), f / fps);
-      const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
-      await writeFrame(ff.stdin, buf);
-      if ((f + 1) % 150 === 0 || f + 1 === totalFrames) {
-        console.log(`  Frame ${f + 1}/${totalFrames} (${Math.round(((f + 1) / totalFrames) * 100)}%)`);
+      const ffmpegArgs = [
+        '-y',
+        '-i', bgMotionPath,
+        '-f', 'image2pipe',
+        '-vcodec', 'png',
+        '-framerate', String(fps),
+        '-i', 'pipe:0',
+        '-i', voPath,
+        '-i', musicPath,
+        '-i', sfxPath,
+        '-filter_complex',
+        `[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[vout];[2:a]volume=1.18[vo];[3:a]volume=${musicVol}[mus];[4:a]volume=0.45[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
+        '-map', '[vout]',
+        '-map', '[aout]',
+        '-c:v', 'libx264',
+        '-pix_fmt', 'yuv420p',
+        '-crf', '18',
+        '-preset', 'veryfast',
+        '-c:a', 'aac',
+        '-b:a', '192k',
+        '-ar', '48000',
+        '-ac', '2',
+        '-shortest',
+        '-movflags', '+faststart',
+        outMp4,
+      ];
+
+      console.log(`[agent-4:assemble] Encoding ${totalFrames} full-motion overlay frames -> ${outMp4}`);
+      const ff = spawn(ffmpegPath, ffmpegArgs, { stdio: ['pipe', 'inherit', 'pipe'] });
+      ff.stdin.on('error', (err) => {
+        console.warn(`[agent-4:assemble] FFmpeg stdin error: ${err.message}`);
+      });
+      let ffStderr = '';
+      ff.stderr.on('data', (c) => { ffStderr += c.toString(); });
+      const ffDone = new Promise((resolve, reject) => {
+        ff.on('error', reject);
+        ff.on('close', (code) => {
+          if (code === 0) resolve();
+          else reject(new Error(`FFmpeg exited with code ${code}\n${ffStderr}`));
+        });
+      });
+
+      for (let f = 0; f < totalFrames; f++) {
+        await page.evaluate((t) => window.renderFrame(t), f / fps);
+        const buf = await page.screenshot({ type: 'png', omitBackground: true });
+        await writeFrame(ff.stdin, buf);
+        if ((f + 1) % 150 === 0 || f + 1 === totalFrames) {
+          console.log(`  Frame ${f + 1}/${totalFrames} (${Math.round(((f + 1) / totalFrames) * 100)}%)`);
+        }
       }
-    }
 
-    ff.stdin.end();
-    await ffDone;
+      ff.stdin.end();
+      await ffDone;
+    } else {
+      const ffmpegArgs = [
+        '-y',
+        '-f', 'image2pipe',
+        '-vcodec', 'mjpeg',
+        '-framerate', String(fps),
+        '-i', 'pipe:0',
+        '-i', voPath,
+        '-i', musicPath,
+        '-i', sfxPath,
+        '-filter_complex',
+        `[1:a]volume=1.18[vo];[2:a]volume=${musicVol}[mus];[3:a]volume=0.45[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
+        '-map', '0:v:0',
+        '-map', '[aout]',
+        '-c:v', 'libx264',
+        '-pix_fmt', 'yuv420p',
+        '-crf', '18',
+        '-preset', 'veryfast',
+        '-c:a', 'aac',
+        '-b:a', '192k',
+        '-ar', '48000',
+        '-ac', '2',
+        '-shortest',
+        '-movflags', '+faststart',
+        outMp4,
+      ];
+
+      console.log(`[agent-4:assemble] Encoding ${totalFrames} frames -> ${outMp4}`);
+      const ff = spawn(ffmpegPath, ffmpegArgs, { stdio: ['pipe', 'inherit', 'pipe'] });
+      ff.stdin.on('error', (err) => {
+        console.warn(`[agent-4:assemble] FFmpeg stdin error: ${err.message}`);
+      });
+      let ffStderr = '';
+      ff.stderr.on('data', (c) => { ffStderr += c.toString(); });
+      const ffDone = new Promise((resolve, reject) => {
+        ff.on('error', reject);
+        ff.on('close', (code) => {
+          if (code === 0) resolve();
+          else reject(new Error(`FFmpeg exited with code ${code}\n${ffStderr}`));
+        });
+      });
+
+      for (let f = 0; f < totalFrames; f++) {
+        await page.evaluate((t) => window.renderFrame(t), f / fps);
+        const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+        await writeFrame(ff.stdin, buf);
+        if ((f + 1) % 150 === 0 || f + 1 === totalFrames) {
+          console.log(`  Frame ${f + 1}/${totalFrames} (${Math.round(((f + 1) / totalFrames) * 100)}%)`);
+        }
+      }
+
+      ff.stdin.end();
+      await ffDone;
+    }
     const stat = fs.existsSync(outMp4) ? fs.statSync(outMp4) : null;
     if (!stat || stat.size < 200_000) {
       throw new Error(`Rendered video is missing or too small (${stat?.size || 0} bytes): ${outMp4}`);

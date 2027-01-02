@@ -14,6 +14,16 @@
       background: #07090f; color: #f8fafc;
       font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
     }
+    body.transparent-overlay,
+    body.transparent-overlay .canvas {
+      background: transparent !important;
+    }
+    body.transparent-overlay #bg-layer {
+      display: none !important;
+    }
+    body.transparent-overlay .scrim {
+      opacity: 0.55;
+    }
     .canvas { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #07090f; }
     .bg-img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; }
     .scrim {
@@ -131,7 +141,8 @@
 
       window.initReel = function (payload) {
         PAYLOAD = payload;
-        const { brief, timings, visuals, config } = payload;
+        const { brief, timings, visuals, config, transparentOverlay } = payload;
+        document.body.classList.toggle('transparent-overlay', Boolean(transparentOverlay));
         PHRASES = buildPhrases(timings.words || []);
         document.getElementById('hud-handle').textContent = `${(config.creatorHandle || '@YOURHANDLE').toUpperCase()} • AI WORKFLOWS`;
 
