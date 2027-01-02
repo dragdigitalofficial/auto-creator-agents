@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-02T03:03:02.112Z",
+  "updatedAt": "2027-01-02T08:59:57.340Z",
   "modeScores": {
     "anime-fight": {
-      "runs": 9,
+      "runs": 10,
       "totalViews": 0,
       "totalEngagements": 2,
-      "score": 3.67
+      "score": 3.4
     },
     "ai-tools": {
       "runs": 4,
@@ -16,9 +16,9 @@
   },
   "hookScores": {
     "vs-debate": {
-      "runs": 9,
-      "totalWeight": 29,
-      "score": 3.22
+      "runs": 10,
+      "totalWeight": 30,
+      "score": 3
     },
     "time-saved": {
       "runs": 2,
@@ -50,18 +50,17 @@
       "totalPlays": 0,
       "totalLikes": 4,
       "totalComments": 0,
-      "reelsTracked": 4
+      "reelsTracked": 5
     },
     "facebook": {
       "connected": true,
       "followers": 1,
       "totalPlays": 0,
-      "reelsTracked": 4
+      "reelsTracked": 5
     }
   },
   "recommendations": [
     "Add `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` to GitHub Secrets for live Shorts auto-posting & YPP tracking.",
-    "Optional upgrade: add `GEMINI_API_KEY` (smarter daily scripts & Veo video) or `FAL_KEY` (Kling I2V anime motion).",
     "YouTube YPP needs 1000 more subscribers — pin an affiliate link comment on every Short to earn from Day 1.",
     "Grow IG to 1000+ followers using ManyChat auto-DM triggers (\"ANIME\" / \"STACK\") to monetize early via recurring SaaS affiliates.",
     "Cross-post every Reel to Facebook Reels and reply to the top 5 comments to unlock Reels monetization eligibility faster.",

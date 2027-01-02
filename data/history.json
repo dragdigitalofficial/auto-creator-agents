@@ -362,6 +362,37 @@
         "igLikes": 0,
         "igComments": 0
       }
+    },
+    {
+      "runId": "2027-01-02T08-54-16-anime",
+      "createdAt": "2027-01-02T08:54:17.374Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "vespera-vs-aegis-k",
+      "title": "VESPERA vs AEGIS-K | Original AI Anime Duel",
+      "viralScore": 85,
+      "trendTopic": "9 Best Anime Like JoJo's Bizarre Adventure (2027)",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "18119314613132133"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1193937126928409"
+        }
+      },
+      "metrics": {
+        "igLikes": 0,
+        "igComments": 0
+      }
     }
   ]
 }
