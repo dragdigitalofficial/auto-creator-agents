@@ -178,23 +178,27 @@ function tryHfAnimeImage(visualPrompt, outPng) {
   }
 }
 
-function tryHfWanVideo(imagePath, motionPrompt, outMp4, config) {
+function tryHfWanVideo(imagePath, motionPrompt, outMp4, config, lastImagePath = null) {
   const workerPath = path.join(REPO_ROOT, 'agents', '03b-hf-wan-video.py');
   const pythonBin = findPython();
   const spaces = Array.isArray(config.hfWanSpaces) && config.hfWanSpaces.length > 0
     ? config.hfWanSpaces.join(',')
-    : 'prithivMLmods/Wan2.2-Fast,Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora';
+    : 'Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,prithivMLmods/Wan2.2-Fast,prashant-AI-ML/Wan-2.2-pro-Superb';
+  const args = [
+    workerPath,
+    '--image', imagePath,
+    '--prompt', motionPrompt,
+    '--out', outMp4,
+    '--duration', '3.8',
+    '--spaces', spaces,
+  ];
+  if (lastImagePath && fs.existsSync(lastImagePath)) {
+    args.push('--last-image', lastImagePath);
+  }
   try {
     const stdout = execFileSync(
       pythonBin,
-      [
-        workerPath,
-        '--image', imagePath,
-        '--prompt', motionPrompt,
-        '--out', outMp4,
-        '--duration', '3.8',
-        '--spaces', spaces,
-      ],
+      args,
       {
         cwd: REPO_ROOT,
         env: process.env,
@@ -213,6 +217,89 @@ function tryHfWanVideo(imagePath, motionPrompt, outMp4, config) {
     console.warn(`[agent-3:video] hf-wan fallback: ${msg}`);
     return null;
   }
+}
+
+async function tryModalVideo(imagePath, lastImagePath, motionPrompt, outMp4) {
+  const url = (process.env.MODAL_VIDEO_URL || '').trim();
+  if (!url) return false;
+  try {
+    const body = {
+      image_b64: fs.readFileSync(imagePath).toString('base64'),
+      prompt: motionPrompt,
+      width: 704,
+      height: 1280,
+      num_frames: 65,
+      steps: 28,
+    };
+    if (lastImagePath && fs.existsSync(lastImagePath)) {
+      body.last_image_b64 = fs.readFileSync(lastImagePath).toString('base64');
+    }
+    const headers = { 'Content-Type': 'application/json' };
+    if (process.env.MODAL_AUTH_TOKEN) {
+      body.token = process.env.MODAL_AUTH_TOKEN;
+      headers.Authorization = `Bearer ${process.env.MODAL_AUTH_TOKEN}`;
+    }
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(240000),
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      console.warn(`[agent-3:video] Modal endpoint HTTP ${res.status}; falling back.`);
+      return false;
+    }
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 50_000) {
+      console.warn(`[agent-3:video] Modal video too small (${buf.length} bytes); falling back.`);
+      return false;
+    }
+    fs.writeFileSync(outMp4, buf);
+    return true;
+  } catch (err) {
+    console.warn(`[agent-3:video] Modal endpoint error: ${err.message}; falling back.`);
+    return false;
+  }
+}
+
+function tryKaggleWanBatch(missingItems, runDir, config) {
+  const key = (process.env.KAGGLE_API_TOKEN || process.env.KAGGLE_KEY || '').trim();
+  if (!key || missingItems.length === 0) return new Set();
+  const workerPath = path.join(REPO_ROOT, 'agents', '03c-kaggle-wan-video.py');
+  const pythonBin = findPython();
+  const tmpDir = path.join(runDir, 'tmp');
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const manifestPath = path.join(tmpDir, 'kaggle-manifest.json');
+  fs.writeFileSync(manifestPath, JSON.stringify(missingItems, null, 2), 'utf-8');
+  const username = (process.env.KAGGLE_USERNAME || config.kaggleUsername || 'dragdigital').trim();
+
+  try {
+    console.log(`[agent-3:video] Launching Kaggle free T4 GPU batch for ${missingItems.length} scene(s) (${username})...`);
+    const stdout = execFileSync(
+      pythonBin,
+      [workerPath, '--manifest', manifestPath, '--username', username, '--timeout', '960'],
+      {
+        cwd: REPO_ROOT,
+        env: process.env,
+        timeout: 1_050_000,
+        encoding: 'utf-8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      }
+    );
+    const okLine = stdout.split(/\r?\n/).find((l) => l.startsWith('OK:kaggle:'));
+    console.log(`[agent-3:video] Kaggle batch result: ${okLine || 'completed'}`);
+  } catch (err) {
+    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-6).join(' | ');
+    console.warn(`[agent-3:video] Kaggle batch fallback: ${msg}`);
+  }
+
+  const completed = new Set();
+  for (const item of missingItems) {
+    if (fs.existsSync(item.out) && fs.statSync(item.out).size > 50_000) {
+      completed.add(item.index);
+    }
+  }
+  return completed;
 }
 
 function tryInboxClip(mode, sceneIndex, outMp4) {
@@ -240,32 +327,34 @@ async function main() {
   fs.mkdirSync(assetsDir, { recursive: true });
 
   const brief = readJson(path.join(runDir, 'brief.json'));
+  const hasHfTokens = Boolean(process.env.HF_TOKEN || process.env.HF_TOKEN_2 || process.env.HF_TOKEN_3);
+  const hasKaggleKey = Boolean(process.env.KAGGLE_KEY || process.env.KAGGLE_API_TOKEN);
+  const hasModalUrl = Boolean(process.env.MODAL_VIDEO_URL);
   const requestedAdapter = args.adapter || config.videoAdapter || 'auto';
   const adapter =
     requestedAdapter === 'auto'
-      ? (process.env.HF_TOKEN && brief.mode === 'anime-fight' ? 'hf-wan' : 'local-motion')
+      ? (brief.mode === 'anime-fight' && (hasModalUrl || hasHfTokens || hasKaggleKey) ? 'hf-wan' : 'local-motion')
       : requestedAdapter;
   const maxHfClips = Number(process.env.HF_MAX_CLIPS_PER_RUN || config.hfMaxClipsPerRun || 4);
   let hfClipsUsed = 0;
   const seedAnimeDir = path.join(DATA_DIR, 'seed-assets', 'anime');
 
-  console.log(`[agent-3:video] Mode=${brief.mode} | Adapter=${adapter} (requested=${requestedAdapter}) | Scenes=${brief.scenes.length} | HF_MAX=${maxHfClips}`);
+  console.log(`[agent-3:video] Mode=${brief.mode} | Adapter=${adapter} (requested=${requestedAdapter}) | Scenes=${brief.scenes.length} | HF=${hasHfTokens} Modal=${hasModalUrl} Kaggle=${hasKaggleKey}`);
 
-  const results = [];
+  // Pass 1: Acquire all keyframes first so Start->End Frame I2V can reference scene i+1
+  const prepared = [];
   for (let i = 0; i < brief.scenes.length; i++) {
     const sc = brief.scenes[i];
     const sceneImgPng = path.join(assetsDir, `scene-${i + 1}.png`);
     const sceneSvg = path.join(assetsDir, `scene-${i + 1}.svg`);
     let resolvedRel = null;
-    let assetType = 'image';
     let source = 'svg-fallback';
 
-    // 1. Acquire keyframe image
     const generated = await tryGeminiImage(sc.visualPrompt, sceneImgPng);
     if (generated) {
       resolvedRel = `assets/scene-${i + 1}.png`;
       source = 'gemini-image';
-    } else if (brief.mode === 'anime-fight' && process.env.HF_TOKEN && brief.topicKey !== 'kaze-vs-ren') {
+    } else if (brief.mode === 'anime-fight' && hasHfTokens && brief.topicKey !== 'kaze-vs-ren') {
       const usedImgSpace = tryHfAnimeImage(sc.visualPrompt, sceneImgPng);
       if (usedImgSpace) {
         resolvedRel = `assets/scene-${i + 1}.png`;
@@ -281,61 +370,113 @@ async function main() {
         source = `seed:${seedName}`;
       }
     }
-
     if (!resolvedRel) {
-      // Deterministic crisp dark-editorial SVG backdrop (works 100% offline in CI)
       const svg = makeEditorialSvg(sc.accentColor || '#38bdf8', sc.secondaryColor || '#34d399', i);
       fs.writeFileSync(sceneSvg, svg, 'utf-8');
       resolvedRel = `assets/scene-${i + 1}.svg`;
       source = 'editorial-svg';
     }
 
-    // 2. Check inbox drop-in clips first (manual Kling/PixVerse/Kaggle MP4s), then AI video adapters
-    let videoRel = null;
-    const absImage = path.join(runDir, resolvedRel);
-    const outClip = path.join(assetsDir, `scene-${i + 1}.mp4`);
-    const inboxSrc = tryInboxClip(brief.mode, i + 1, outClip);
+    prepared.push({
+      sc,
+      index: i + 1,
+      resolvedRel,
+      absImage: path.join(runDir, resolvedRel),
+      outClip: path.join(assetsDir, `scene-${i + 1}.mp4`),
+      source,
+      videoRel: null,
+      assetType: 'image',
+    });
+  }
 
+  // Pass 2: 5-tier free GPU video waterfall (inbox -> Modal -> HF Start->End Frame -> Fal/Veo)
+  const missingForKaggle = [];
+  for (let i = 0; i < prepared.length; i++) {
+    const item = prepared[i];
+    const nextItem = prepared[i + 1];
+    const lastImagePath =
+      nextItem && nextItem.resolvedRel.endsWith('.png') ? nextItem.absImage : null;
+
+    const inboxSrc = tryInboxClip(brief.mode, item.index, item.outClip);
     if (inboxSrc) {
-      videoRel = `assets/scene-${i + 1}.mp4`;
-      assetType = 'video';
-      source += `+inbox:${inboxSrc}`;
-    } else if (adapter === 'hf-wan' && resolvedRel.endsWith('.png') && hfClipsUsed < maxHfClips) {
-      const usedSpace = tryHfWanVideo(absImage, sc.motionPrompt, outClip, config);
-      if (usedSpace) {
-        hfClipsUsed += 1;
-        videoRel = `assets/scene-${i + 1}.mp4`;
-        assetType = 'video';
-        source += `+hf-wan:${usedSpace}`;
-      }
-    } else if (adapter === 'fal-kling' && resolvedRel.endsWith('.png')) {
-      const ok = await tryFalKlingVideo(absImage, sc.motionPrompt, outClip);
-      if (ok) {
-        videoRel = `assets/scene-${i + 1}.mp4`;
-        assetType = 'video';
-        source += '+fal-kling';
-      }
-    } else if (adapter === 'gemini-veo' && resolvedRel.endsWith('.png')) {
-      const ok = await tryGeminiVeoVideo(absImage, sc.motionPrompt, outClip);
-      if (ok) {
-        videoRel = `assets/scene-${i + 1}.mp4`;
-        assetType = 'video';
-        source += '+gemini-veo';
+      item.videoRel = `assets/scene-${item.index}.mp4`;
+      item.assetType = 'video';
+      item.source += `+inbox:${inboxSrc}`;
+      continue;
+    }
+
+    if (adapter !== 'local-motion' && hasModalUrl && item.resolvedRel.endsWith('.png')) {
+      const okModal = await tryModalVideo(item.absImage, lastImagePath, item.sc.motionPrompt, item.outClip);
+      if (okModal) {
+        item.videoRel = `assets/scene-${item.index}.mp4`;
+        item.assetType = 'video';
+        item.source += '+modal-wan22';
+        continue;
       }
     }
 
-    results.push({
-      id: sc.id,
-      index: i + 1,
-      type: assetType,
-      image: resolvedRel,
-      video: videoRel,
-      source,
-      visualPrompt: sc.visualPrompt,
-      motionPrompt: sc.motionPrompt,
-    });
-    console.log(`  scene-${i + 1} (${sc.id}): ${videoRel || resolvedRel} [${source}]`);
+    if (adapter === 'hf-wan' && hasHfTokens && item.resolvedRel.endsWith('.png') && hfClipsUsed < maxHfClips) {
+      const usedSpace = tryHfWanVideo(item.absImage, item.sc.motionPrompt, item.outClip, config, lastImagePath);
+      if (usedSpace) {
+        hfClipsUsed += 1;
+        item.videoRel = `assets/scene-${item.index}.mp4`;
+        item.assetType = 'video';
+        item.source += `+hf-wan:${usedSpace}${lastImagePath ? '+s2e' : ''}`;
+        continue;
+      }
+    } else if (adapter === 'fal-kling' && item.resolvedRel.endsWith('.png')) {
+      const ok = await tryFalKlingVideo(item.absImage, item.sc.motionPrompt, item.outClip);
+      if (ok) {
+        item.videoRel = `assets/scene-${item.index}.mp4`;
+        item.assetType = 'video';
+        item.source += '+fal-kling';
+        continue;
+      }
+    } else if (adapter === 'gemini-veo' && item.resolvedRel.endsWith('.png')) {
+      const ok = await tryGeminiVeoVideo(item.absImage, item.sc.motionPrompt, item.outClip);
+      if (ok) {
+        item.videoRel = `assets/scene-${item.index}.mp4`;
+        item.assetType = 'video';
+        item.source += '+gemini-veo';
+        continue;
+      }
+    }
+
+    if (brief.mode === 'anime-fight' && item.resolvedRel.endsWith('.png') && adapter !== 'local-motion') {
+      missingForKaggle.push({
+        index: item.index,
+        image: item.absImage,
+        prompt: item.sc.motionPrompt,
+        out: item.outClip,
+      });
+    }
   }
+
+  // Pass 2b: Single batched Kaggle Free T4 GPU job for any remaining scenes
+  if (hasKaggleKey && missingForKaggle.length > 0 && adapter !== 'local-motion') {
+    const doneIndices = tryKaggleWanBatch(missingForKaggle, runDir, config);
+    for (const item of prepared) {
+      if (doneIndices.has(item.index)) {
+        item.videoRel = `assets/scene-${item.index}.mp4`;
+        item.assetType = 'video';
+        item.source += '+kaggle-t4-wan22';
+      }
+    }
+  }
+
+  const results = prepared.map((item) => {
+    console.log(`  scene-${item.index} (${item.sc.id}): ${item.videoRel || item.resolvedRel} [${item.source}]`);
+    return {
+      id: item.sc.id,
+      index: item.index,
+      type: item.assetType,
+      image: item.resolvedRel,
+      video: item.videoRel,
+      source: item.source,
+      visualPrompt: item.sc.visualPrompt,
+      motionPrompt: item.sc.motionPrompt,
+    };
+  });
 
   const visuals = {
     runId: brief.runId,

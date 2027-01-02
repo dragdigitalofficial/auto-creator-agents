@@ -33,7 +33,7 @@ jobs:
   run-agents:
     runs-on: ubuntu-latest
     environment: github-pages
-    timeout-minutes: 35
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -67,16 +67,21 @@ jobs:
       - name: Install Node dependencies
         run: npm ci || npm install
 
-      - name: Install Python dependencies (edge-tts & gradio_client)
-        run: pip install --quiet edge-tts gradio_client
+      - name: Install Python dependencies (edge-tts, gradio_client & kaggle)
+        run: pip install --quiet edge-tts gradio_client kaggle
 
       - name: Run 5-Agent Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_TOKEN_2: ${{ secrets.HF_TOKEN_2 }}
+          HF_TOKEN_3: ${{ secrets.HF_TOKEN_3 }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME || 'dragdigital' }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          MODAL_VIDEO_URL: ${{ secrets.MODAL_VIDEO_URL }}
+          MODAL_AUTH_TOKEN: ${{ secrets.MODAL_AUTH_TOKEN }}
           VIDEO_ADAPTER: ${{ secrets.VIDEO_ADAPTER || 'auto' }}
           ENABLE_AI_IMAGES: ${{ secrets.ENABLE_AI_IMAGES || '0' }}
           FAL_KEY: ${{ secrets.FAL_KEY }}

@@ -55,17 +55,25 @@ def save_output(src: str, out_path: str) -> None:
         raise RuntimeError(f"Generated video too small ({size} bytes)")
 
 
-def run_space(space_id: str, image_path: str, prompt: str, duration: float, hf_token: str | None) -> str:
+def run_space(
+    space_id: str,
+    image_path: str,
+    prompt: str,
+    duration: float,
+    hf_token: str | None,
+    last_image_path: str | None = None,
+) -> str:
     from gradio_client import Client, handle_file
 
-    print(f"[hf-wan] Connecting to {space_id}...")
+    has_last = bool(last_image_path and os.path.exists(last_image_path))
+    print(f"[hf-wan] Connecting to {space_id} (last_image={'yes' if has_last else 'no'})...")
     client = Client(space_id, token=hf_token)
     neg = "blurry, low quality, chaotic, deformed, watermark, bad anatomy, text, logo, subtitles"
 
     if "WAN2.2_I2V_LIGHTNING" in space_id or "Wan-2.2-pro-Superb" in space_id:
         res = client.predict(
             input_image=handle_file(image_path),
-            last_image=None,
+            last_image=handle_file(last_image_path) if has_last else None,
             prompt=prompt,
             steps=4,
             negative_prompt=neg,
@@ -85,7 +93,7 @@ def run_space(space_id: str, image_path: str, prompt: str, duration: float, hf_t
     elif "Wan_2.2_I2V_14B" in space_id:
         res = client.predict(
             input_image=handle_file(image_path),
-            last_image=None,
+            last_image=handle_file(last_image_path) if has_last else None,
             prompt=prompt,
             steps=4,
             negative_prompt=neg,
@@ -137,6 +145,7 @@ def run_space(space_id: str, image_path: str, prompt: str, duration: float, hf_t
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--image", required=True)
+    parser.add_argument("--last-image", default=None)
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--duration", type=float, default=3.8)
@@ -146,25 +155,46 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    hf_token = os.environ.get("HF_TOKEN") or None
+    raw_tokens = [
+        os.environ.get("HF_TOKEN"),
+        os.environ.get("HF_TOKEN_2"),
+        os.environ.get("HF_TOKEN_3"),
+    ]
+    tokens = [t.strip() for t in raw_tokens if t and t.strip()]
+    if not tokens:
+        tokens = [None]
+
     if not os.path.exists(args.image):
         raise RuntimeError(f"Input image not found: {args.image}")
 
     spaces = [s.strip() for s in args.spaces.split(",") if s.strip()]
     last_err = None
 
-    for space_id in spaces:
-        try:
-            src = run_space(space_id, args.image, args.prompt, args.duration, hf_token)
-            save_output(src, args.out)
-            size_mb = os.path.getsize(args.out) / (1024 * 1024)
-            print(f"OK:{space_id} ({size_mb:.2f} MB)")
-            return
-        except Exception as err:
-            last_err = str(err)[:220]
-            print(f"[hf-wan] {space_id} failed: {last_err}", file=sys.stderr)
+    for tok_idx, tok in enumerate(tokens, start=1):
+        for space_id in spaces:
+            try:
+                src = run_space(
+                    space_id,
+                    args.image,
+                    args.prompt,
+                    args.duration,
+                    tok,
+                    last_image_path=args.last_image,
+                )
+                save_output(src, args.out)
+                size_mb = os.path.getsize(args.out) / (1024 * 1024)
+                print(f"OK:{space_id} (token#{tok_idx}, {size_mb:.2f} MB)")
+                return
+            except Exception as err:
+                err_txt = str(err)[:220]
+                last_err = err_txt
+                print(f"[hf-wan] token#{tok_idx} {space_id} failed: {err_txt}", file=sys.stderr)
+                lower = err_txt.lower()
+                if "zerogpu" in lower or "quota" in lower or "exceeded your" in lower:
+                    # ZeroGPU quota is per-account; skip remaining Spaces on this token
+                    break
 
-    raise RuntimeError(f"All HF Wan 2.2 Spaces failed: {last_err}")
+    raise RuntimeError(f"All HF Wan 2.2 Spaces/tokens failed: {last_err}")
 
 
 if __name__ == "__main__":

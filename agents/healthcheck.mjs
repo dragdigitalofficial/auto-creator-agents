@@ -74,6 +74,8 @@ check('Python runtime & py_compile', () => {
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '02-voice-audio-agent.py')], { stdio: 'pipe' });
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '03a-hf-anime-image.py')], { stdio: 'pipe' });
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '03b-hf-wan-video.py')], { stdio: 'pipe' });
+  execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'agents', '03c-kaggle-wan-video.py')], { stdio: 'pipe' });
+  execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'modal', 'wan22_app.py')], { stdio: 'pipe' });
   execFileSync(pyBin, ['-m', 'py_compile', path.join(REPO_ROOT, 'kaggle', 'wan22-batch.py')], { stdio: 'pipe' });
   return pyBin;
 });
