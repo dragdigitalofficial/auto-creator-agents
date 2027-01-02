@@ -393,6 +393,37 @@
         "igLikes": 0,
         "igComments": 0
       }
+    },
+    {
+      "runId": "2027-01-02T09-14-29-anime",
+      "createdAt": "2027-01-02T09:14:30.309Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "vespera-vs-ryuji",
+      "title": "Vespera vs Ryuji 2026 Duel",
+      "viralScore": 85,
+      "trendTopic": "The 5 Best Manga of 2026, Ranked",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "17974703172195637"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "1917265219401439"
+        }
+      },
+      "metrics": {
+        "igLikes": 0,
+        "igComments": 0
+      }
     }
   ]
 }
