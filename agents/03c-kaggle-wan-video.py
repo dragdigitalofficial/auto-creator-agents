@@ -19,20 +19,21 @@ import time
 KERNEL_SLUG = "auto-creator-wan22-worker"
 
 
-def encode_image_compact(img_path: str) -> str:
-    """Encode image compactly as JPEG base64 (uses Pillow if available)."""
+def encode_image_compact(img_path: str) -> tuple[str, bool]:
+    """Encode image compactly as JPEG base64 (<40 KB) so script stays far below Kaggle's 1 MB limit."""
     try:
         from PIL import Image
 
         with Image.open(img_path) as im:
             im = im.convert("RGB")
-            im.thumbnail((720, 1280))
+            resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.BICUBIC)
+            im.thumbnail((384, 672), resample)
             buf = io.BytesIO()
-            im.save(buf, format="JPEG", quality=88, optimize=True)
-            return base64.b64encode(buf.getvalue()).decode("ascii")
+            im.save(buf, format="JPEG", quality=72, optimize=True)
+            return base64.b64encode(buf.getvalue()).decode("ascii"), True
     except Exception:
         with open(img_path, "rb") as f:
-            return base64.b64encode(f.read()).decode("ascii")
+            return base64.b64encode(f.read()).decode("ascii"), False
 
 
 def build_worker_script(jobs_payload: list[dict]) -> str:
@@ -158,13 +159,16 @@ def main() -> None:
         return
 
     jobs_payload = []
+    has_pil = True
     for item in manifest:
         if not os.path.exists(item["image"]):
             raise RuntimeError(f"Scene image missing: {item['image']}")
+        b64_img, used_pil = encode_image_compact(item["image"])
+        has_pil = has_pil and used_pil
         jobs_payload.append({
             "index": int(item["index"]),
             "prompt": str(item["prompt"])[:500],
-            "image_b64": encode_image_compact(item["image"]),
+            "image_b64": b64_img,
         })
 
     env = setup_auth(args.username, key)
@@ -187,11 +191,23 @@ def main() -> None:
         }
         with open(os.path.join(tmp_dir, "kernel-metadata.json"), "w", encoding="utf-8") as f:
             json.dump(meta, f, indent=2)
+        script_text = build_worker_script(jobs_payload)
+        script_kb = len(script_text.encode("utf-8")) // 1024
         with open(os.path.join(tmp_dir, "wan22_job.py"), "w", encoding="utf-8") as f:
-            f.write(build_worker_script(jobs_payload))
+            f.write(script_text)
 
+        print(f"[kaggle-wan] Script size={script_kb} KB (pillow={'yes' if has_pil else 'no'})")
         print(f"[kaggle-wan] Pushing {len(jobs_payload)} scene(s) to {kernel_ref} (free T4 GPU)...")
-        push_out = run_cli(["kernels", "push", "-p", tmp_dir], env=env, timeout=120)
+        try:
+            push_out = run_cli(["kernels", "push", "-p", tmp_dir], env=env, timeout=120)
+        except Exception as push_err:
+            if script_kb < 500 and "400" in str(push_err):
+                print(
+                    "[kaggle-wan] HINT: Script is compact (<500 KB) yet Kaggle returned 400. "
+                    "Verify your phone number at https://www.kaggle.com/settings to unlock free T4 GPU.",
+                    file=sys.stderr,
+                )
+            raise
         print(f"[kaggle-wan] {push_out.splitlines()[0] if push_out else 'pushed'}")
 
         deadline = time.time() + args.timeout

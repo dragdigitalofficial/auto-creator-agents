@@ -67,8 +67,8 @@ jobs:
       - name: Install Node dependencies
         run: npm ci || npm install
 
-      - name: Install Python dependencies (edge-tts, gradio_client & kaggle)
-        run: pip install --quiet edge-tts gradio_client kaggle
+      - name: Install Python dependencies (edge-tts, gradio_client, kaggle & pillow)
+        run: pip install --quiet edge-tts gradio_client kaggle pillow
 
       - name: Run 5-Agent Pipeline
         env:
