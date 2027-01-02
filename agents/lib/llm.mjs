@@ -31,9 +31,9 @@ export async function generateStructuredJson(systemPrompt, userPrompt, { timeout
   if (geminiKey) {
     const models = [...new Set([
       process.env.GEMINI_MODEL,
-      'gemini-3.8-flash',
-      'gemini-3.6-flash',
       'gemini-3.5-flash-lite',
+      'gemini-3.6-flash',
+      'gemini-3.8-flash',
       'gemini-4-hydrogen',
     ].filter(Boolean))];
 

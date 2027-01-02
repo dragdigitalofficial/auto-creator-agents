@@ -77,7 +77,7 @@ def run_space(space_id: str, image_path: str, prompt: str, duration: float, hf_t
             quality=5,
             scheduler="UniPCMultistep",
             flow_shift=3.0,
-            frame_multiplier="16",
+            frame_multiplier=16,
             safe_mode=False,
             video_component=True,
             api_name="/generate_video",

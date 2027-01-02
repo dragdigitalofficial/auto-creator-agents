@@ -528,6 +528,13 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
   const voiceCfg = config.voices['anime-fight'];
   const funnel = config.affiliateFunnels['anime-fight'];
   const styleLock = roster.styleLock;
+  const fighterASeed = fighterA.seedImage || 'scene-2-ronin.png';
+  const fighterBSeed =
+    fighterB.seedImage && fighterB.seedImage !== fighterASeed
+      ? fighterB.seedImage
+      : fighterASeed === 'scene-2-ronin.png'
+        ? 'scene-3-monk.png'
+        : 'scene-2-ronin.png';
 
   const script =
     `Who actually wins when ${fighterA.name} faces ${fighterB.name}? ` +
@@ -571,7 +578,7 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
         subtext: `${fighterA.weapon} • ${fighterA.ability}`,
         accentColor: fighterA.accent,
         secondaryColor: fighterA.secondary,
-        seedImage: fighterA.seedImage || 'scene-2-ronin.png',
+        seedImage: fighterASeed,
         visualPrompt: `${styleLock}. Intense medium action shot of ${fighterA.visual}, dramatic low angle, glowing energy burst.`,
         motionPrompt: 'Rapid camera snap-in, weapon unsheathed in one explosive flash, swirling dark ink aura, anime speed lines, impact frame.',
       },
@@ -583,7 +590,7 @@ function buildAnimeFallbackBrief({ runId, fighterA, fighterB, topicKey, config, 
         subtext: `${fighterB.weapon} • ${fighterB.ability}`,
         accentColor: fighterB.accent,
         secondaryColor: fighterB.secondary,
-        seedImage: fighterB.seedImage || 'scene-3-monk.png',
+        seedImage: fighterBSeed,
         visualPrompt: `${styleLock}. Dynamic floating action shot of ${fighterB.visual}, concrete cracking beneath from shockwave energy.`,
         motionPrompt: 'High-speed vertical rush, electric arcs bursting outward, debris levitating upward, bright anime energy flare.',
       },
