@@ -185,6 +185,10 @@ function buildMotionBackground(ffmpegPath, runDir, timings, visuals, fps) {
       console.log(`  motion seg-${i + 1}: video (${vis.video}) ${dur.toFixed(2)}s`);
     } else if (hasImage) {
       const imgAbs = path.join(runDir, vis.image);
+      const frames = Math.max(15, Math.round(dur * fps));
+      const zoomExpr = i % 2 === 0
+        ? `min(1.16,1.02+0.14*(on/${frames}))`
+        : `max(1.02,1.16-0.14*(on/${frames}))`;
       execFileSync(
         ffmpegPath,
         [
@@ -192,7 +196,7 @@ function buildMotionBackground(ffmpegPath, runDir, timings, visuals, fps) {
           '-loop', '1',
           '-i', imgAbs,
           '-t', dur.toFixed(3),
-          '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=' + fps,
+          '-vf', `scale=1240:2204:force_original_aspect_ratio=increase,crop=1240:2204,zoompan=z='${zoomExpr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=${fps},setsar=1`,
           '-an',
           '-c:v', 'libx264',
           '-pix_fmt', 'yuv420p',
@@ -202,7 +206,7 @@ function buildMotionBackground(ffmpegPath, runDir, timings, visuals, fps) {
         ],
         { stdio: 'pipe' }
       );
-      console.log(`  motion seg-${i + 1}: image (${vis.image}) ${dur.toFixed(2)}s`);
+      console.log(`  motion seg-${i + 1}: image+kenburns (${vis.image}) ${dur.toFixed(2)}s`);
     } else {
       execFileSync(
         ffmpegPath,
@@ -349,7 +353,7 @@ async function main() {
         '-i', musicPath,
         '-i', sfxPath,
         '-filter_complex',
-        `[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[vout];[2:a]volume=1.18[vo];[3:a]volume=${musicVol}[mus];[4:a]volume=${sfxVol}[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
+        `[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:shortest=1:format=auto,format=yuv420p[vout];[2:a]volume=1.18[vo];[3:a]volume=${musicVol}[mus];[4:a]volume=${sfxVol}[sfx];[vo][mus][sfx]amix=inputs=3:duration=longest:dropout_transition=0:normalize=0[aout]`,
         '-map', '[vout]',
         '-map', '[aout]',
         '-c:v', 'libx264',

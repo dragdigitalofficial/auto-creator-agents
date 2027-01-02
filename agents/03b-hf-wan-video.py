@@ -62,7 +62,7 @@ def run_space(space_id: str, image_path: str, prompt: str, duration: float, hf_t
     client = Client(space_id, token=hf_token)
     neg = "blurry, low quality, chaotic, deformed, watermark, bad anatomy, text, logo, subtitles"
 
-    if "WAN2.2_I2V_LIGHTNING" in space_id:
+    if "WAN2.2_I2V_LIGHTNING" in space_id or "Wan-2.2-pro-Superb" in space_id:
         res = client.predict(
             input_image=handle_file(image_path),
             last_image=None,
@@ -142,7 +142,7 @@ def main() -> None:
     parser.add_argument("--duration", type=float, default=3.8)
     parser.add_argument(
         "--spaces",
-        default="prithivMLmods/Wan2.2-Fast,Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora",
+        default="Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom,prithivMLmods/Wan2.2-Fast,prashant-AI-ML/Wan-2.2-pro-Superb",
     )
     args = parser.parse_args()
 

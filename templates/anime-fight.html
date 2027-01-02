@@ -25,9 +25,12 @@
       font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
     }
 
+    html.transparent-overlay,
+    html.transparent-overlay body,
     body.transparent-overlay,
     body.transparent-overlay #shake-root {
       background: transparent !important;
+      background-color: rgba(0, 0, 0, 0) !important;
     }
     body.transparent-overlay .bg-layer {
       display: none !important;
@@ -287,7 +290,11 @@
       window.initReel = function (payload) {
         PAYLOAD = payload;
         const { brief, timings, visuals, transparentOverlay } = payload;
-        document.body.classList.toggle('transparent-overlay', Boolean(transparentOverlay));
+        const isTrans = Boolean(transparentOverlay);
+        document.documentElement.classList.toggle('transparent-overlay', isTrans);
+        document.body.classList.toggle('transparent-overlay', isTrans);
+        document.documentElement.style.background = isTrans ? 'transparent' : '#000000';
+        document.body.style.background = isTrans ? 'transparent' : '#000000';
         PHRASES = buildPhrases(timings.words || []);
         buildSpeedLines();
 

@@ -209,7 +209,7 @@ function tryHfWanVideo(imagePath, motionPrompt, outMp4, config) {
     }
     return null;
   } catch (err) {
-    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-2).join(' | ');
+    const msg = (err.stderr || err.message || '').toString().trim().split(/\r?\n/).slice(-6).join(' | ');
     console.warn(`[agent-3:video] hf-wan fallback: ${msg}`);
     return null;
   }

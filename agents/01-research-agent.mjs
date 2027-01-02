@@ -726,9 +726,12 @@ async function main() {
       `Current trending anime vibe (subtle inspiration only, do NOT quote headlines): "${trendInspiration.topic}"\n\nWrite a hype 4-beat combat narration for an original shonen anime fight between ${fighterA.name} (${fighterA.title}, ${fighterA.weapon}, ${fighterA.ability}) and ${fighterB.name} (${fighterB.title}, ${fighterB.weapon}, ${fighterB.ability}).
 Constraints:
 - 38 to 52 words total (~15 to 18 seconds spoken fast).
-- Must contain these exact transition words in order: start with "Watch", then "First", then "Then", then "Clash".
+- Must follow this exact 4-beat action order with these exact transition words:
+  1. Start with "Watch" (both fighters charge at each other on a moonlit rooftop).
+  2. "First" (${fighterA.name} attacks with ${fighterA.weapon} / ${fighterA.ability}, slamming straight down).
+  3. "Then" (${fighterB.name} counters with a blazing ${fighterB.ability} strike slamming ${fighterA.name} back).
+  4. "Clash" (both unleash their ultimate energy head-on mid-air, ending with "Who wins this fight? Comment below!").
 - Zero marketing pitches! Do NOT mention AI, workflows, prompts, DMs, or link in bio.
-- End with: "Who wins this fight? Comment below!"
 - Zero copyrighted anime character names (100% original & monetizable).
 Return JSON: {"title": string, "script": string}`,
     );

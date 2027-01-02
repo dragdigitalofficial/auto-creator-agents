@@ -10,9 +10,9 @@
   "videoAdapter": "auto",
   "kaggleUsername": "dragdigital",
   "hfWanSpaces": [
-    "prithivMLmods/Wan2.2-Fast",
     "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
-    "Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora"
+    "prithivMLmods/Wan2.2-Fast",
+    "prashant-AI-ML/Wan-2.2-pro-Superb"
   ],
   "hfMaxClipsPerRun": 4,
   "fps": 30,
