@@ -33,7 +33,14 @@ def extract_video_path(result):
 
 def save_output(src: str, out_path: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    if src.startswith("http://") or src.startswith("https://"):
+    if src.startswith("data:"):
+        if ";base64," not in src:
+            raise RuntimeError("Unsupported data URI format (missing ;base64,)")
+        _, b64_data = src.split(";base64,", 1)
+        raw = base64.b64decode(b64_data)
+        with open(out_path, "wb") as dst:
+            dst.write(raw)
+    elif src.startswith("http://") or src.startswith("https://"):
         req = urllib.request.Request(src, headers={"User-Agent": "auto-creator-agents/1.0"})
         with urllib.request.urlopen(req, timeout=90) as resp, open(out_path, "wb") as dst:
             shutil.copyfileobj(resp, dst)
@@ -133,8 +140,8 @@ def main() -> None:
             print(f"OK:{space_id} ({size_mb:.2f} MB)")
             return
         except Exception as err:
-            last_err = err
-            print(f"[hf-wan] {space_id} failed: {err}", file=sys.stderr)
+            last_err = str(err)[:220]
+            print(f"[hf-wan] {space_id} failed: {last_err}", file=sys.stderr)
 
     raise RuntimeError(f"All HF Wan 2.2 Spaces failed: {last_err}")
 

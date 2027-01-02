@@ -10,8 +10,8 @@
   "videoAdapter": "auto",
   "kaggleUsername": "dragdigital",
   "hfWanSpaces": [
-    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
-    "prithivMLmods/Wan2.2-Fast"
+    "prithivMLmods/Wan2.2-Fast",
+    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom"
   ],
   "hfMaxClipsPerRun": 3,
   "fps": 30,
