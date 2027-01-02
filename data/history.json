@@ -542,6 +542,35 @@
           "note": "DRY_RUN=true"
         }
       }
+    },
+    {
+      "runId": "2027-01-02T13-26-00-anime",
+      "createdAt": "2027-01-02T13:26:01.373Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kaze-vs-zero",
+      "title": "Kaze vs Zero Rooftop Climax",
+      "viralScore": 80,
+      "trendTopic": "8 2027 Anime To Watch While Waiting For Jujutsu Kaisen Season 4",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "instagram": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "facebook": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        }
+      }
     }
   ]
 }
