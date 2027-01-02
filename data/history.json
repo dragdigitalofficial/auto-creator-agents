@@ -328,7 +328,7 @@
         }
       },
       "metrics": {
-        "igLikes": 1,
+        "igLikes": 2,
         "igComments": 0
       }
     },
@@ -359,7 +359,7 @@
         }
       },
       "metrics": {
-        "igLikes": 0,
+        "igLikes": 1,
         "igComments": 0
       }
     },
@@ -390,7 +390,7 @@
         }
       },
       "metrics": {
-        "igLikes": 0,
+        "igLikes": 1,
         "igComments": 0
       }
     },
@@ -418,6 +418,37 @@
         "facebook": {
           "status": "published",
           "id": "1917265219401439"
+        }
+      },
+      "metrics": {
+        "igLikes": 1,
+        "igComments": 0
+      }
+    },
+    {
+      "runId": "2027-01-02T10-49-36-anime",
+      "createdAt": "2027-01-02T10:49:37.022Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kaze-vs-ren",
+      "title": "Kaze vs Ren: Void Cleave vs Dragon Flash",
+      "viralScore": 85,
+      "trendTopic": "Best One Piece Games on Switch, PS5 and Mobile: Our Top 7",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "Missing secrets: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN"
+        },
+        "instagram": {
+          "status": "published",
+          "id": "18119055185465581"
+        },
+        "facebook": {
+          "status": "published",
+          "id": "956985327404129"
         }
       },
       "metrics": {
