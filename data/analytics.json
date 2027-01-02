@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2027-01-02T12:07:56.824Z",
+  "updatedAt": "2027-01-02T12:24:40.689Z",
   "modeScores": {
     "anime-fight": {
-      "runs": 13,
+      "runs": 14,
       "totalViews": 0,
       "totalEngagements": 5,
-      "score": 5.62
+      "score": 5.29
     },
     "ai-tools": {
       "runs": 4,
@@ -16,9 +16,9 @@
   },
   "hookScores": {
     "vs-debate": {
-      "runs": 13,
-      "totalWeight": 63,
-      "score": 4.85
+      "runs": 14,
+      "totalWeight": 64,
+      "score": 4.57
     },
     "time-saved": {
       "runs": 2,

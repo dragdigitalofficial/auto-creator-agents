@@ -484,6 +484,35 @@
           "note": "DRY_RUN=true"
         }
       }
+    },
+    {
+      "runId": "2027-01-02T12-22-25-anime",
+      "createdAt": "2027-01-02T12:22:25.641Z",
+      "mode": "anime-fight",
+      "hookStyle": "vs-debate",
+      "topicKey": "kaze-vs-daiki",
+      "title": "Sky-Shattering Clash",
+      "viralScore": 85,
+      "trendTopic": "20 Strongest Jujutsu Kaisen Characters Of All Time, Ranked",
+      "ctaKeyword": "ANIME",
+      "rendered": true,
+      "published": {
+        "youtube": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "instagram": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        },
+        "facebook": {
+          "status": "dry-run",
+          "id": null,
+          "note": "DRY_RUN=true"
+        }
+      }
     }
   ]
 }
